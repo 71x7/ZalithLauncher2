@@ -254,6 +254,7 @@ fun MainScreen(
                 }
             }
         }
+        }
             SnowOverlay()
         }
     }
