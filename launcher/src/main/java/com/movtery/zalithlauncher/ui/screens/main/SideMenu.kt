@@ -10,7 +10,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,17 +38,16 @@ internal fun SideMenu(
     onFiles: () -> Unit,
     onSettings: () -> Unit
 ) {
-    Column(
+    Row(
         modifier = Modifier
-            .padding(6.dp)
-            .width(84.dp)
-            .fillMaxHeight()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .verticalScroll(rememberScrollState())
+            .horizontalScroll(rememberScrollState())
             .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         SideButton(R.drawable.ic_home_filled, "Inicio",
             mainScreenKey == null || mainScreenKey is NormalNavKey.LauncherMain, onClick = onHome)
@@ -90,7 +89,7 @@ internal fun SideButton(
     else listOf(Color.Transparent, Color.Transparent)
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .width(80.dp)
             .scale(scale)
             .clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(background))

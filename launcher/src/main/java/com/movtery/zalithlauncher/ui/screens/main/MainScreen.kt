@@ -171,35 +171,12 @@ fun MainScreen(
         contentColor = onBackgroundColor()
     ) {
         Box(modifier = Modifier.fillMaxSize().touchEffects()) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            SideMenu(
-                mainScreenKey = mainScreenKey,
-                onHome = toMainScreen,
-                onDownload = { screenBackStackModel.navigateToDownload() },
-                onMultiplayer = {
-                    screenBackStackModel.mainScreen.removeAndNavigateTo(
-                        removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = NormalNavKey.Multiplayer
-                    )
-                },
-                onFiles = {
-                    eventViewModel.sendEvent(
-                        EventViewModel.Event.OpenFileManager(
-                            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
-                        )
-                    )
-                },
-                onSettings = {
-                    screenBackStackModel.mainScreen.removeAndNavigateTo(
-                        removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = screenBackStackModel.settingsScreen
-                    )
-                }
-            )
+        if (!isBackgroundValid) BiomeBackground()
+        Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxHeight()
+                .fillMaxWidth()
         ) {
             TopBar(
                 modifier = Modifier
@@ -248,6 +225,30 @@ fun MainScreen(
                 }
             }
         }
+            SideMenu(
+                mainScreenKey = mainScreenKey,
+                onHome = toMainScreen,
+                onDownload = { screenBackStackModel.navigateToDownload() },
+                onMultiplayer = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Multiplayer
+                    )
+                },
+                onFiles = {
+                    eventViewModel.sendEvent(
+                        EventViewModel.Event.OpenFileManager(
+                            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+                        )
+                    )
+                },
+                onSettings = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = screenBackStackModel.settingsScreen
+                    )
+                }
+            )
         }
             SnowOverlay()
         }
