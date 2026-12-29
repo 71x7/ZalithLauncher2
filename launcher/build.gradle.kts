@@ -234,7 +234,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = appPackageName
+        // ID de la app ya sin "zalith": namespace interno sin tocar (riesgo de romper
+        // la compilación en 1000+ archivos), pero el ID instalado ya es propio de 71x7
+        applicationId = "com.x71x7.launcher"
         applicationIdSuffix = ".v2"
         minSdk = 26
         targetSdk = 34
