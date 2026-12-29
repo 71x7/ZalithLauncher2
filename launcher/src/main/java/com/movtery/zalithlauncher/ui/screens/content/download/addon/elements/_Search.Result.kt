@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.screens.main.translated
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -578,7 +579,7 @@ fun ResultProjectLayout(
 
                         //描述
                         Text(
-                            text = description,
+                            text = translated(description),
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.download
 
+import com.movtery.zalithlauncher.ui.screens.main.translated
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -663,7 +664,7 @@ private fun ProjectInfo(
                                         textAlign = TextAlign.Center
                                     )
                                     Text(
-                                        text = summary,
+                                        text = translated(summary),
                                         style = MaterialTheme.typography.bodyMedium,
                                         textAlign = TextAlign.Center
                                     )

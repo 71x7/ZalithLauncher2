@@ -55,8 +55,8 @@ internal fun NewsDialog(onClose: () -> Unit) {
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(list) { (title, summary) ->
                         Column {
-                            Text(title, style = MaterialTheme.typography.titleSmall)
-                            Text(summary, style = MaterialTheme.typography.bodySmall)
+                            Text(translated(title), style = MaterialTheme.typography.titleSmall)
+                            Text(translated(summary), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

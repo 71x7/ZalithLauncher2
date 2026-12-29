@@ -170,7 +170,7 @@ fun MainScreen(
         color = backgroundColor,
         contentColor = onBackgroundColor()
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().touchEffects()) {
         Row(modifier = Modifier.fillMaxSize()) {
             SideMenu(
                 mainScreenKey = mainScreenKey,

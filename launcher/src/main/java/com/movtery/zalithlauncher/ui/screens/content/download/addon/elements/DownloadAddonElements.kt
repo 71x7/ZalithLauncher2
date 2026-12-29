@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.screens.main.translated
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -608,7 +609,7 @@ fun ScreenshotItemLayout(
             }
             screenshot.description?.let { description ->
                 Text(
-                    text = description,
+                    text = translated(description),
                     style = MaterialTheme.typography.labelMedium
                 )
             }

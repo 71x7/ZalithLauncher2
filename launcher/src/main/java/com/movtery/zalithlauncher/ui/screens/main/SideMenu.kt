@@ -1,8 +1,12 @@
 // Modificado por 71x7 (2026). GPL-3.0
 package com.movtery.zalithlauncher.ui.screens.main
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +18,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,26 +40,29 @@ internal fun SideMenu(
 ) {
     Column(
         modifier = Modifier
-            .width(88.dp)
+            .padding(6.dp)
+            .width(84.dp)
             .fillMaxHeight()
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .verticalScroll(rememberScrollState())
             .padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SideButton(R.drawable.ic_home_filled, stringResource(R.string.generic_main_menu),
-            mainScreenKey == null || mainScreenKey is NormalNavKey.LauncherMain, onHome)
+        SideButton(R.drawable.ic_home_filled, "Inicio",
+            mainScreenKey == null || mainScreenKey is NormalNavKey.LauncherMain, onClick = onHome)
         SideButton(R.drawable.ic_download_2_filled, stringResource(R.string.generic_download),
-            mainScreenKey is NestedNavKey.Download, onDownload)
+            mainScreenKey is NestedNavKey.Download, onClick = onDownload)
         SideButton(R.drawable.ic_group_filled, stringResource(R.string.terracotta),
-            mainScreenKey is NormalNavKey.Multiplayer, onMultiplayer)
-        SideButton(R.drawable.ic_folder_filled, "Archivos", false, onFiles)
+            mainScreenKey is NormalNavKey.Multiplayer, onClick = onMultiplayer)
+        SideButton(R.drawable.ic_folder_filled, "Archivos", false, onClick = onFiles)
         SideButton(R.drawable.ic_settings_filled, stringResource(R.string.generic_setting),
-            mainScreenKey is NestedNavKey.Settings, onSettings)
+            mainScreenKey is NestedNavKey.Settings, onClick = onSettings)
         var panel by remember { mutableStateOf(0) }
         SideButton(R.drawable.ic_info_outlined, "Noticias", false) { panel = 1 }
-        SideButton(R.drawable.ic_group_filled, "Favoritos", false) { panel = 2 }
+        SideButton(R.drawable.ic_star_filled, "Favoritos", false) { panel = 2 }
+        MusicButton()
         if (panel == 1) NewsDialog { panel = 0 }
         if (panel == 2) FavoritesDialog { panel = 0 }
         //Aviso exigido por las condiciones adicionales de la licencia
@@ -60,16 +70,33 @@ internal fun SideMenu(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SideButton(icon: Int, text: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val content = if (selected) colors.surface else colors.onSurface
+internal fun SideButton(
+    icon: Int,
+    text: String,
+    selected: Boolean,
+    alwaysClickable: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
+    val scale by animateFloatAsState(
+        if (selected) 1f else 0.92f,
+        spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "escala"
+    )
+    val content = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+    val background = if (selected) listOf(Color(0xFFB91C1C), Color(0xFF15803D))
+    else listOf(Color.Transparent, Color.Transparent)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) colors.onSurface else colors.surfaceContainer)
-            .clickable { if (!selected) onClick() }
+            .scale(scale)
+            .clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(background))
+            .combinedClickable(onLongClick = onLongClick) {
+                if (!selected || alwaysClickable) onClick()
+            }
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
