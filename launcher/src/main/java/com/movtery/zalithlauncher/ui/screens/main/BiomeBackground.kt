@@ -26,8 +26,8 @@ internal fun BiomeBackground() {
     val veil = MaterialTheme.colorScheme.background.copy(alpha = 0.3f)
     Canvas(Modifier.fillMaxSize()) {
         val block = size.height / 24f
-        val sky = if (night) listOf(Color(0xFF0B1026), Color(0xFF24406B))
-        else listOf(Color(0xFF7CB9F2), Color(0xFFD6ECFF))
+        val sky = if (night) listOf(Color(0xFF111111), Color(0xFF3D3D3D))
+        else listOf(Color(0xFFADADAD), Color(0xFFE8E8E8))
         drawRect(Brush.verticalGradient(sky))
         if (night) repeat(40) {
             val alpha = 0.4f + 0.4f * sin(time * 2f + it)
@@ -35,7 +35,7 @@ internal fun BiomeBackground() {
                 Offset((it * 137 % 100) / 100f * size.width, (it * 53 % 50) / 100f * size.height),
                 Size(block / 6, block / 6))
         }
-        drawRect(if (night) Color(0xFFE8E8D0) else Color(0xFFFFE066),
+        drawRect(if (night) Color(0xFFE5E5E5) else Color(0xFFDBDBDB),
             Offset(size.width * 0.82f, block * 3), Size(block * 2.5f, block * 2.5f))
         repeat(4) {
             val span = size.width + block * 8
@@ -45,13 +45,13 @@ internal fun BiomeBackground() {
             drawRect(cloud, Offset(x, y), Size(block * 6, block))
             drawRect(cloud, Offset(x + block, y - block), Size(block * 3, block))
         }
-        hills(block, 14f, 3f, 0.35f, if (night) Color(0xFF1B3348) else Color(0xFF8FB3C9))
-        hills(block, 18f, 2f, 0.55f, if (night) Color(0xFF9FB4C8) else Color(0xFFF4F9FF))
+        hills(block, 14f, 3f, 0.35f, if (night) Color(0xFF2E2E2E) else Color(0xFFABABAB))
+        hills(block, 18f, 2f, 0.55f, if (night) Color(0xFFB0B0B0) else Color(0xFFF8F8F8))
         repeat(9) {
             val x = size.width * (it + 0.3f) / 9f
-            pine(x, block * (19 + it % 3), block, if (night) Color(0xFF0F3D2E) else Color(0xFF1F6B45))
+            pine(x, block * (19 + it % 3), block, if (night) Color(0xFF2E2E2E) else Color(0xFF505050))
         }
-        drawRect(if (night) Color(0xFFB8C9DA) else Color.White,
+        drawRect(if (night) Color(0xFFC6C6C6) else Color.White,
             Offset(0f, block * 21), Size(size.width, size.height - block * 21))
         drawRect(veil)
     }
@@ -67,7 +67,7 @@ private fun DrawScope.hills(block: Float, base: Float, height: Float, wave: Floa
 }
 
 private fun DrawScope.pine(x: Float, bottom: Float, block: Float, color: Color) {
-    drawRect(Color(0xFF4A2F1B), Offset(x - block / 4, bottom), Size(block / 2, block * 2))
+    drawRect(Color(0xFF353535), Offset(x - block / 4, bottom), Size(block / 2, block * 2))
     repeat(4) {
         val width = block * (4 - it)
         val y = bottom - block * (it + 1)

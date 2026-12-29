@@ -86,9 +86,9 @@ fun SettingsScreen(
         currentKey = backStackViewModel.mainScreen.currentKey
     ) { isVisible ->
 
-        Column(modifier = Modifier.fillMaxSize()) {
+        Row(modifier = Modifier.fillMaxSize()) {
             TabMenu(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.width(210.dp).fillMaxHeight(),
                 isVisible = isVisible,
                 settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
                 navigateTo = { settingKey ->
@@ -105,7 +105,7 @@ fun SettingsScreen(
                 openLicenseScreen = openLicenseScreen,
                 eventViewModel = eventViewModel,
                 submitError = submitError,
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                modifier = Modifier.fillMaxHeight().weight(1f)
             )
         }
     }
@@ -131,19 +131,22 @@ private fun TabMenu(
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
-    Row(
+    Column(
         modifier = modifier
             .animated(ctx, from = AnimatedDirection.Left)
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        androidx.compose.material3.Text("Ajustes", style = MaterialTheme.typography.headlineSmall)
         settingItems.forEach { item ->
-            androidx.compose.material3.FilterChip(
+            androidx.compose.material3.NavigationDrawerItem(
+                modifier = Modifier.height(44.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
                 selected = settingsScreenKey == item.key,
                 onClick = { navigateTo(item.key) },
-                leadingIcon = { item.icon() },
-                label = { androidx.compose.material3.Text(stringResource(item.textRes)) }
+                icon = { item.icon() },
+                label = { androidx.compose.material3.Text(stringResource(item.textRes), maxLines = 1) }
             )
         }
     }

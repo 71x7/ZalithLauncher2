@@ -46,7 +46,7 @@ internal fun Modifier.touchEffects(): Modifier = composed {
         ripples.forEach {
             val p = it.progress.value
             drawCircle(
-                color = Color(0xFF4ADE80).copy(alpha = 1f - p),
+                color = Color.White.copy(alpha = 1f - p),
                 radius = 8.dp.toPx() + 40.dp.toPx() * p,
                 center = it.center,
                 style = Stroke(3.dp.toPx())
