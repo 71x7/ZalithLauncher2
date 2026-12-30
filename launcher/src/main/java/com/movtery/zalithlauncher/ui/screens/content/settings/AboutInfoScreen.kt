@@ -19,7 +19,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,14 +29,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -48,27 +43,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.game.plugin.ApkPlugin
-import com.movtery.zalithlauncher.game.plugin.PluginLoader
-import com.movtery.zalithlauncher.game.plugin.appCacheIcon
-import com.movtery.zalithlauncher.library.LibraryInfo
-import com.movtery.zalithlauncher.library.libraryData
 import com.movtery.zalithlauncher.path.DISCORD_USER
-import com.movtery.zalithlauncher.path.URL_MCMOD
-import com.movtery.zalithlauncher.path.URL_SUPPORT
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedLazyColumn
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
-import com.movtery.zalithlauncher.ui.components.LocalImage
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
-import com.movtery.zalithlauncher.utils.copyText
 import com.movtery.zalithlauncher.ui.components.animated
-import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
@@ -76,17 +60,17 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPositi
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
-import com.movtery.petlib.R as PetLibR
+import com.movtery.zalithlauncher.utils.copyText
 
 @Composable
 fun AboutInfoScreen(
     key: NestedNavKey.Settings,
     settingsScreenKey: TitledNavKey?,
     mainScreenKey: TitledNavKey?,
-    @Suppress("UNUSED_PARAMETER") checkUpdate: () -> Unit,
+    checkUpdate: () -> Unit,
     @Suppress("UNUSED_PARAMETER") onViewSponsors: () -> Unit,
     @Suppress("UNUSED_PARAMETER") openLicense: (raw: Int) -> Unit,
-    openLink: (url: String) -> Unit
+    @Suppress("UNUSED_PARAMETER") openLink: (url: String) -> Unit
 ) {
     BaseScreen(
         Triple(key, mainScreenKey, false),
@@ -109,6 +93,9 @@ fun AboutInfoScreen(
                             title = BuildKeys.LAUNCHER_NAME,
                             text = stringResource(R.string.about_launcher_version, BuildConfig.VERSION_NAME),
                             button = {
+                                ScalingActionButton(onClick = checkUpdate) {
+                                    Text(text = "Buscar actualizaciones")
+                                }
                                 ScalingActionButton(
                                     onClick = { copyText("Discord", DISCORD_USER, context) }
                                 ) {
@@ -155,91 +142,6 @@ private fun ChunkLayout(
                     .padding(all = 12.dp)
             ) {
                 content()
-            }
-        }
-    }
-}
-
-@Composable
-private fun LinkIconItem(
-    modifier: Modifier = Modifier,
-    icon: Painter,
-    title: String,
-    text: String,
-    openLicense: (() -> Unit)? = null,
-    openLink: (() -> Unit)? = null,
-    color: Color = itemColor(),
-    contentColor: Color = onItemColor(),
-    useImage: Boolean = true
-) {
-    Surface(
-        modifier = modifier,
-        color = color,
-        contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
-        onClick = {}
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val iconModifier = Modifier
-                .size(34.dp)
-                .clip(shape = RoundedCornerShape(6.dp))
-            if (useImage) {
-                Image(
-                    modifier = iconModifier,
-                    painter = icon,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit
-                )
-            } else {
-                Icon(
-                    modifier = iconModifier,
-                    painter = icon,
-                    contentDescription = null
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall
-                )
-                Text(
-                    modifier = Modifier.alpha(0.7f),
-                    text = text,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-
-            Row {
-                openLicense?.let {
-                    IconButton(
-                        onClick = it
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(22.dp),
-                            painter = painterResource(R.drawable.ic_copyright_outlined),
-                            contentDescription = "License"
-                        )
-                    }
-                }
-                openLink?.let {
-                    IconButton(
-                        onClick = it
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_link),
-                            contentDescription = stringResource(R.string.generic_open_link)
-                        )
-                    }
-                }
             }
         }
     }
@@ -293,138 +195,6 @@ private fun ButtonIconItem(
             }
 
             button()
-        }
-    }
-}
-
-@Composable
-private fun PluginInfoItem(
-    apkPlugin: ApkPlugin,
-    modifier: Modifier = Modifier,
-    color: Color = itemColor(),
-    contentColor: Color = onItemColor(),
-) {
-    Surface(
-        modifier = modifier,
-        color = color,
-        contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
-        onClick = {}
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(all = 12.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            val iconFile = appCacheIcon(apkPlugin.packageName)
-            val iconModel = rememberLocalImageModel(iconFile)
-            if (iconModel != null) {
-                LocalImage(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(shape = RoundedCornerShape(8.dp)),
-                    model = iconModel,
-                    contentScale = ContentScale.Fit
-                )
-            } else {
-                Image(
-                    modifier = Modifier.size(34.dp),
-                    painter = painterResource(R.drawable.ic_unknown_icon),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit
-                )
-            }
-
-            Column(
-                modifier = Modifier.align(Alignment.CenterVertically)
-            ) {
-                Text(
-                    text = apkPlugin.appName,
-                    style = MaterialTheme.typography.titleSmall
-                )
-                Row(
-                    modifier = Modifier.alpha(0.7f),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = apkPlugin.packageName,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    if (apkPlugin.appVersion.isNotEmpty()) {
-                        Text(
-                            text = apkPlugin.appVersion,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LibraryInfoItem(
-    info: LibraryInfo,
-    modifier: Modifier = Modifier,
-    color: Color = itemColor(),
-    contentColor: Color = onItemColor(),
-    openLicense: (Int) -> Unit,
-    openLink: (url: String) -> Unit
-) {
-    Surface(
-        modifier = modifier,
-        color = color,
-        contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
-        onClick = {}
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = info.name,
-                    style = MaterialTheme.typography.titleSmall
-                )
-                Column(
-                    modifier = Modifier.alpha(0.7f)
-                ) {
-                    info.copyrightInfo?.let { copyrightInfo ->
-                        Text(
-                            text = copyrightInfo,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    Text(
-                        modifier = Modifier.clickable(
-                            onClick = {
-                                openLicense(info.license.raw)
-                            }
-                        ),
-                        text = "Licensed under the ${info.license.name}",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            textDecoration = TextDecoration.Underline
-                        )
-                    )
-                }
-            }
-            IconButton(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                onClick = {
-                    openLink(info.webUrl)
-                }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_link),
-                    contentDescription = null
-                )
-            }
         }
     }
 }
