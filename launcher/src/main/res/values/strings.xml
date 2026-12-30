@@ -3261,4 +3261,9 @@
     <string name="about_news_title">News and updates</string>
     <!-- Text in the about screen explaining where to find news about new updates; %s is the Discord username -->
     <string name="about_news_text">For more information about new updates, contact %s on Discord.</string>
+    <string name="fm_title">Files of %1$s</string>
+    <string name="fm_storage_label">%1$s storage</string>
+    <string name="fm_path_back">Back</string>
+    <string name="fm_path_root">Root folder</string>
+    <string name="fm_path_toggle_view">Change view</string>
 </resources>

@@ -18,14 +18,13 @@
 
 package com.movtery.zalithlauncher.filemanager.ui.components
 
+import com.movtery.zalithlauncher.BuildKeys
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -58,14 +57,12 @@ import com.movtery.zalithlauncher.ui.components.marquee
 /** 文件管理器顶部应用栏 */
 @Composable
 fun FmAppBar(
-    currentPath: String,
     folderCount: Int,
     fileCount: Int,
     selectedCount: Int,
     multiSelect: Boolean,
     clipboardPresent: Boolean,
     showHidden: Boolean,
-    onJump: () -> Unit,
     onPaste: () -> Unit,
     onRefresh: () -> Unit,
     onImportFile: () -> Unit,
@@ -86,28 +83,29 @@ fun FmAppBar(
     TopAppBar(
         colors = fmTopbarColors(),
         title = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onJump() }
-            ) {
+            Column {
                 Text(
-                    text = currentPath,
+                    text = stringResource(R.string.fm_title, BuildKeys.LAUNCHER_NAME),
                     maxLines = 1,
-                    overflow = TextOverflow.StartEllipsis,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                val countsTexts = listOfNotNull(
-                    stringResource(R.string.fm_count_folders, folderCount),
-                    stringResource(R.string.fm_count_files, fileCount),
-                    if (multiSelect && selectedCount > 0) {
-                        stringResource(R.string.fm_count_selected, selectedCount)
-                    } else null
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleLarge
                 )
                 AppBarSubTexts(
-                    texts = countsTexts
+                    texts = listOfNotNull(
+                        stringResource(R.string.fm_count_folders, folderCount),
+                        stringResource(R.string.fm_count_files, fileCount),
+                        if (multiSelect && selectedCount > 0) {
+                            stringResource(R.string.fm_count_selected, selectedCount)
+                        } else null
+                    )
+                )
+            }
+        },
+        navigationIcon = {
+            IconButton(onClick = onExit) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.fm_exit)
                 )
             }
         },
@@ -119,6 +117,12 @@ fun FmAppBar(
                         contentDescription = stringResource(R.string.generic_paste)
                     )
                 }
+            }
+            IconButton(onClick = onExit) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_home_filled),
+                    contentDescription = stringResource(R.string.fm_exit)
+                )
             }
             val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
             IconButton(onClick = onToggleOrientation) {

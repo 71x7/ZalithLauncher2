@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.filemanager.ui
 
+import com.movtery.zalithlauncher.filemanager.ui.components.FmPathBar
+import com.movtery.zalithlauncher.BuildKeys
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.Column
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -153,19 +157,31 @@ fun FmMainPage(
 
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
+    var gridView by rememberSaveable { mutableStateOf(false) }
+
+    val rootDir = uiState.rawList?.rootDir
+    val currentDir = uiState.currentDir
+    val storageLabel = stringResource(R.string.fm_storage_label, BuildKeys.LAUNCHER_NAME)
+    val shownPath = when {
+        currentDir == null -> storageLabel
+        rootDir != null && currentDir.startsWith(rootDir) -> {
+            val relative = rootDir.relativize(currentDir).toString()
+            if (relative.isEmpty()) storageLabel else "$storageLabel/$relative"
+        }
+        else -> currentDir.toString()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
+            Column {
             FmAppBar(
-                currentPath = uiState.currentDir?.toString() ?: "",
                 folderCount = uiState.folderCount,
                 fileCount = uiState.fileCount,
                 selectedCount = uiState.selection.size,
                 multiSelect = uiState.multiSelect,
                 clipboardPresent = uiState.clipboard != null,
                 showHidden = uiState.showHidden,
-                onJump = { updateOperation(FmOperation.Jump(uiState.currentDir?.toString() ?: "")) },
                 onPaste = { vm.requestPaste() },
                 onRefresh = { vm.refresh() },
                 onImportFile = { vm.showImportFilesDialog() },
@@ -180,6 +196,18 @@ fun FmMainPage(
                 onExit = onExit,
                 onToggleOrientation = onToggleOrientation
             )
+            FmPathBar(
+                path = shownPath,
+                canBack = uiState.canNavigateBack,
+                gridView = gridView,
+                onBack = { vm.back() },
+                onHome = { rootDir?.let { vm.navigateTo(it) } },
+                onJump = { updateOperation(FmOperation.Jump(currentDir?.toString() ?: "")) },
+                onToggleView = { gridView = !gridView },
+                onBrowseExternal = { vm.browseInExternalManager() },
+                onRefresh = { vm.refresh() }
+            )
+            }
         },
         bottomBar = {
             if (!isLandscape) {
@@ -236,6 +264,7 @@ fun FmMainPage(
                         onOpenEditor = onOpenEditor,
                         listState = listState,
                         gridState = gridState,
+                        gridView = gridView,
                         contentAlpha = contentAlpha
                     )
                 }
@@ -253,6 +282,7 @@ fun FmMainPage(
                     onOpenEditor = onOpenEditor,
                     listState = listState,
                     gridState = gridState,
+                    gridView = gridView,
                     contentAlpha = contentAlpha
                 )
             }
@@ -278,6 +308,7 @@ private fun MainContent(
     onOpenEditor: (Path) -> Unit,
     listState: LazyListState,
     gridState: LazyGridState,
+    gridView: Boolean,
     contentAlpha: Animatable<Float, AnimationVector1D>
 ) {
     val rawList = uiState.rawList
@@ -329,7 +360,8 @@ private fun MainContent(
                             updateOperation = updateOperation,
                             onOpenEditor = onOpenEditor,
                             listState = listState,
-                            gridState = gridState
+                            gridState = gridState,
+                            gridView = gridView
                         )
                     }
                 }
@@ -361,12 +393,12 @@ private fun EntryList(
     updateOperation: (FmOperation) -> Unit,
     onOpenEditor: (Path) -> Unit,
     listState: LazyListState,
-    gridState: LazyGridState
+    gridState: LazyGridState,
+    gridView: Boolean
 ) {
     val cutPaths by remember(uiState.clipboard) {
         derivedStateOf { uiState.clipboard?.sources?.map { it.normalize().toAbsolutePath().toString() }?.toSet() ?: emptySet() }
     }
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     fun selectionKey(entry: FmEntry): String =
         entry.path.normalize().toAbsolutePath().toString()
@@ -374,9 +406,9 @@ private fun EntryList(
     // 定位高亮：自动滚动到目标项，短暂闪烁后清除
     val highlightKey = uiState.locateHighlightPath?.normalize()?.toAbsolutePath()?.toString()
     val highlightIndex = highlightKey?.let { key -> entries.indexOfFirst { selectionKey(it) == key } }
-    LaunchedEffect(highlightKey, highlightIndex) {
+    LaunchedEffect(highlightKey, highlightIndex, gridView) {
         if (highlightIndex != null && highlightIndex >= 0) {
-            if (isLandscape) {
+            if (gridView) {
                 gridState.scrollToItem(highlightIndex)
             } else {
                 listState.animateScrollToItem(highlightIndex)
@@ -437,10 +469,10 @@ private fun EntryList(
         )
     }
 
-    if (isLandscape) {
+    if (gridView) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val gap = 2.dp
-            val minColumnSize = 280.dp
+            val minColumnSize = 220.dp
             // 与 GridCells.Adaptive 相同的列数公式，保证条目方位与实际网格一致
             val columns = floor(
                 (maxWidth - 24.dp + gap).value / (minColumnSize + gap).value

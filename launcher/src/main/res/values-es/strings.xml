@@ -1643,4 +1643,9 @@
     <string name="contact_discord_summary">Toca para copiar %s</string>
     <string name="about_news_title">Novedades y actualizaciones</string>
     <string name="about_news_text">Para más información sobre nuevas actualizaciones, contacta a %s en Discord.</string>
+    <string name="fm_title">Archivos de %1$s</string>
+    <string name="fm_storage_label">Almacenamiento de %1$s</string>
+    <string name="fm_path_back">Atrás</string>
+    <string name="fm_path_root">Carpeta raíz</string>
+    <string name="fm_path_toggle_view">Cambiar vista</string>
 </resources>
