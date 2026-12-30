@@ -92,6 +92,7 @@ import com.movtery.zalithlauncher.ui.screens.NestedNavDisplay
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
+import com.movtery.zalithlauncher.ui.screens.content.FirstLoginMenu
 import com.movtery.zalithlauncher.ui.screens.content.AccountManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.DownloadScreen
 import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
@@ -183,24 +184,18 @@ fun MainScreen(
             TopNav(
                 mainScreenKey = mainScreenKey,
                 onHome = toMainScreen,
-                onInstances = {
-                    screenBackStackModel.mainScreen.removeAndNavigateTo(
-                        removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = NormalNavKey.VersionsManager
-                    )
-                },
-                onDownload = { screenBackStackModel.navigateToDownload() },
-                onMultiplayer = {
-                    screenBackStackModel.mainScreen.removeAndNavigateTo(
-                        removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = NormalNavKey.Multiplayer
-                    )
-                },
+                onWorkspace = { screenBackStackModel.navigateToDownload() },
                 onControls = {
                     screenBackStackModel.settingsScreen.backStack.navigateOnce(NormalNavKey.Settings.ControlManager)
                     screenBackStackModel.mainScreen.removeAndNavigateTo(
                         removes = screenBackStackModel.clearBeforeNavKeys,
                         screenKey = screenBackStackModel.settingsScreen
+                    )
+                },
+                onSocial = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Multiplayer
                     )
                 },
                 onFiles = {
@@ -214,6 +209,16 @@ fun MainScreen(
                     screenBackStackModel.mainScreen.removeAndNavigateTo(
                         removes = screenBackStackModel.clearBeforeNavKeys,
                         screenKey = screenBackStackModel.settingsScreen
+                    )
+                },
+                onAccount = {
+                    screenBackStackModel.mainScreen.navigateTo(NormalNavKey.AccountManager(FirstLoginMenu.NONE))
+                },
+                onCreateInstance = { screenBackStackModel.navigateToDownload() },
+                onEditInstance = { version ->
+                    screenBackStackModel.mainScreen.navigateTo(
+                        screenKey = NestedNavKey.VersionSettings(version),
+                        useClassEquality = true
                     )
                 },
                 taskButton = {

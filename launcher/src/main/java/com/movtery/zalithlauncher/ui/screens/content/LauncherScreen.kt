@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Zalith Launcher 2
  * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
  *
@@ -20,6 +20,9 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +31,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,7 +55,12 @@ import com.movtery.zalithlauncher.ui.screens.main.NewsDialog
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.movtery.zalithlauncher.ui.screens.main.SkinHead
+import com.movtery.zalithlauncher.ui.screens.main.summaryText
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun LauncherScreen(
@@ -76,6 +88,12 @@ fun LauncherScreen(
                 } ?: 0
             }
         }
+        //La fecha de la última partida sale del registro más reciente del juego
+        val lastPlayed by produceState<Long?>(null, version) {
+            value = withContext(Dispatchers.IO) {
+                version?.getLatestLog()?.takeIf { it.exists() }?.lastModified()
+            }
+        }
         val skin by produceState<ByteArray?>(null, account) {
             value = withContext(Dispatchers.IO) {
                 account?.getSkinFile()?.takeIf { it.exists() }?.readBytes()
@@ -84,98 +102,138 @@ fun LauncherScreen(
         val toAccount = {
             backStackViewModel.mainScreen.navigateTo(NormalNavKey.AccountManager(FirstLoginMenu.NONE))
         }
-        val toVersions = {
-            backStackViewModel.mainScreen.navigateTo(NormalNavKey.VersionsManager)
-        }
+        val toDownload = { backStackViewModel.navigateToDownload() }
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 28.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
+                    modifier = Modifier.fillMaxHeight().fillMaxWidth(0.6f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
                 ) {
+                    lastPlayed?.let {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp))
+                            Text(
+                                SimpleDateFormat("d MMM yyyy", Locale("es")).format(Date(it)),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
                     Text(
                         text = version?.getVersionName() ?: "Sin instancias",
-                        style = MaterialTheme.typography.displaySmall,
+                        style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     version?.let { current ->
-                        val info = current.getVersionInfo()
-                        val summary = listOfNotNull(
-                            info?.let { "Minecraft ${it.minecraftVersion}" },
-                            info?.loaderInfos?.firstOrNull()?.loader?.displayName,
-                            "$mods Mods"
-                        ).joinToString("  ·  ")
-                        Text(summary, style = MaterialTheme.typography.titleSmall)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            modifier = Modifier.height(52.dp).widthIn(min = 160.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            onClick = { if (version == null) toVersions() else onLaunchGame(null) }
-                        ) {
-                            Icon(painterResource(R.drawable.ic_play_arrow_filled), contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Jugar", style = MaterialTheme.typography.titleMedium)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Image(painterResource(R.drawable.img_minecraft), null, Modifier.size(24.dp))
+                            Text(
+                                "${current.summaryText()}  ·  $mods Mods",
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
-                        Box {
-                            OutlinedButton(
-                                modifier = Modifier.height(52.dp),
-                                shape = RoundedCornerShape(10.dp),
-                                onClick = { if (versions.isEmpty()) toVersions() else showVersions = true }
-                            ) {
-                                Text("Versiones")
-                            }
-                            DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
-                                versions.forEach { item ->
-                                    DropdownMenuItem(
-                                        text = { Text(item.getVersionName()) },
-                                        onClick = {
-                                            VersionsManager.saveVersion(item)
-                                            showVersions = false
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        //Botón dividido: jugar + selector de instancia
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ) {
+                            Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    modifier = Modifier
+                                        .clickable { if (version == null) toDownload() else onLaunchGame(null) }
+                                        .fillMaxHeight()
+                                        .padding(horizontal = 24.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(painterResource(R.drawable.ic_play_arrow_filled), null, Modifier.size(28.dp))
+                                    Text("Jugar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                }
+                                Box(Modifier.width(1.dp).height(28.dp).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f)))
+                                Box {
+                                    Box(
+                                        modifier = Modifier
+                                            .clickable { if (versions.isEmpty()) toDownload() else showVersions = true }
+                                            .fillMaxHeight()
+                                            .padding(horizontal = 14.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(painterResource(R.drawable.ic_keyboard_arrow_down), "Elegir instancia")
+                                    }
+                                    DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
+                                        versions.forEach { item ->
+                                            DropdownMenuItem(
+                                                text = { Text(item.getVersionName()) },
+                                                onClick = {
+                                                    VersionsManager.saveVersion(item)
+                                                    showVersions = false
+                                                }
+                                            )
                                         }
-                                    )
+                                    }
                                 }
                             }
                         }
-                        version?.let { current ->
-                            IconButton(
-                                modifier = Modifier.size(52.dp),
-                                onClick = { navigateToVersions(current) }
-                            ) {
-                                Icon(painterResource(R.drawable.ic_settings_filled), contentDescription = "Editar instancia")
-                            }
+                        OutlinedButton(
+                            modifier = Modifier.height(56.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)),
+                            onClick = toDownload
+                        ) {
+                            Icon(painterResource(R.drawable.ic_download), null, Modifier.size(22.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Versiones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                     }
-                    TextButton(onClick = toAccount) {
-                        Text(account?.username ?: "Iniciar sesión")
+                    version?.let { current ->
+                        TextButton(onClick = { navigateToVersions(current) }) {
+                            Icon(painterResource(R.drawable.ic_settings_filled), null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Ajustes de la instancia")
+                        }
                     }
                 }
+                //Personaje grande a la derecha y lápiz para cambiarlo
                 PetModelView(
-                    modifier = Modifier.width(220.dp).fillMaxHeight(),
+                    modifier = Modifier.align(Alignment.CenterEnd).width(300.dp).fillMaxHeight(),
                     skin = skin,
                     arm = account?.skinModelType?.toArmModel(),
                     yaw = -0.5f,
                     animation = PetAnimation.Idle
                 )
+                Surface(
+                    onClick = toAccount,
+                    modifier = Modifier.align(Alignment.BottomEnd).size(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_edit_outlined), contentDescription = "Cambiar apariencia")
+                    }
+                }
             }
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.fillMaxWidth().height(96.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                HomeTile(R.drawable.ic_group_filled, "Multijugador", "Juega con amigos") {
+                HomeTile(R.drawable.ic_group_filled, "Multijugador", "Juega con amigos", 0.10f) {
                     backStackViewModel.mainScreen.navigateTo(NormalNavKey.Multiplayer)
                 }
-                HomeTile(R.drawable.ic_star_filled, "Apariencia", "Skins y capas") { toAccount() }
-                HomeTile(R.drawable.ic_info_outlined, "Novedades", "Noticias de Minecraft") { showNews = true }
+                HomeTile(R.drawable.ic_checkroom, "Apariencia", "Skins y capas", 0.16f) { toAccount() }
+                HomeTile(R.drawable.ic_notifications, "Novedades", "Noticias de Minecraft", 0.22f) { showNews = true }
             }
             //Aviso exigido por las condiciones adicionales de la licencia
             Text("71x7 Launcher · Versión modificada no oficial", style = MaterialTheme.typography.labelSmall)
@@ -185,21 +243,32 @@ fun LauncherScreen(
 }
 
 @Composable
-private fun RowScope.HomeTile(icon: Int, title: String, subtitle: String, onClick: () -> Unit) {
-    OutlinedCard(
+private fun RowScope.HomeTile(icon: Int, title: String, subtitle: String, shade: Float, onClick: () -> Unit) {
+    val line = MaterialTheme.colorScheme.onSurface
+    Surface(
         onClick = onClick,
-        modifier = Modifier.weight(1f).height(84.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, line.copy(alpha = 0.3f))
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
-            verticalArrangement = Arrangement.Center
+        Box(
+            Modifier.background(Brush.horizontalGradient(listOf(Color.Transparent, line.copy(alpha = shade))))
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Icon(
+                painterResource(icon), null,
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 18.dp).size(56.dp).alpha(0.25f)
+            )
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             }
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
     }
 }

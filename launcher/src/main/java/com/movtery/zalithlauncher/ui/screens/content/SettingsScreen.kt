@@ -18,7 +18,21 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 
 import androidx.compose.foundation.layout.Box
@@ -88,7 +102,7 @@ fun SettingsScreen(
 
         Row(modifier = Modifier.fillMaxSize()) {
             TabMenu(
-                modifier = Modifier.width(210.dp).fillMaxHeight(),
+                modifier = Modifier.width(250.dp).fillMaxHeight(),
                 isVisible = isVisible,
                 settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
                 navigateTo = { settingKey ->
@@ -130,23 +144,52 @@ private fun TabMenu(
     navigateTo: (TitledNavKey) -> Unit
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
+    var query by rememberSaveable { mutableStateOf("") }
+    val line = MaterialTheme.colorScheme.onSurface
 
     Column(
         modifier = modifier
             .animated(ctx, from = AnimatedDirection.Left)
             .verticalScroll(rememberScrollState())
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        androidx.compose.material3.Text("Ajustes", style = MaterialTheme.typography.headlineSmall)
-        settingItems.forEach { item ->
-            androidx.compose.material3.NavigationDrawerItem(
-                modifier = Modifier.height(44.dp),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+        Text("Ajustes", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .border(1.dp, line.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(painterResource(R.drawable.ic_search), null, Modifier.size(20.dp))
+            Box(Modifier.weight(1f)) {
+                if (query.isEmpty()) {
+                    Text("Buscar un ajuste", color = line.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium)
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = line),
+                    cursorBrush = SolidColor(line),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+        settingItems.filter { item ->
+            query.isBlank() || stringResource(item.textRes).contains(query.trim(), ignoreCase = true)
+        }.forEach { item ->
+            NavigationDrawerItem(
+                modifier = Modifier.height(48.dp),
+                shape = RoundedCornerShape(12.dp),
                 selected = settingsScreenKey == item.key,
                 onClick = { navigateTo(item.key) },
                 icon = { item.icon() },
-                label = { androidx.compose.material3.Text(stringResource(item.textRes), maxLines = 1) }
+                label = { Text(stringResource(item.textRes), maxLines = 1) }
             )
         }
     }
