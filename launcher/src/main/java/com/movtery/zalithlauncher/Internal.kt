@@ -18,16 +18,27 @@
 
 package com.movtery.zalithlauncher
 
+import com.movtery.zalithlauncher.path.GLOBAL_CLIENT
 import com.movtery.zalithlauncher.utils.network.NamedTextSource
+import com.movtery.zalithlauncher.utils.network.safeBodyAsText
+import io.ktor.client.request.get
 
 fun launcherName(): String = BuildKeys.LAUNCHER_NAME
 
+private const val UPDATE_INFO_URL =
+    "https://github.com/71x7/ZalithLauncher2/releases/download/navidad-latest/latest.json"
+
 /**
  * Fuentes remotas de información del proyecto.
- * 71x7 Launcher no consulta ningún repositorio externo de novedades, por lo que no hay fuentes.
+ * Solo se consulta la información de actualización publicada en el repositorio de 71x7.
  */
 @Suppress("UNUSED_PARAMETER")
 fun projectInfoSources(
     path: String,
     mainland: Boolean = false
-): List<NamedTextSource> = emptyList()
+): List<NamedTextSource> =
+    if (path == "v2/latest_version_md.json") {
+        listOf(NamedTextSource("GitHub 71x7") { GLOBAL_CLIENT.get(UPDATE_INFO_URL).safeBodyAsText() })
+    } else {
+        emptyList()
+    }
