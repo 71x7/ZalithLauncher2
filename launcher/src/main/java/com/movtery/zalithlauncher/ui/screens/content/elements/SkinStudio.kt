@@ -18,6 +18,19 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -41,17 +54,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -196,20 +204,24 @@ fun SkinStudioDialog(
                         .fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    //Cabecera: volver, título en una línea y atajo para cambiar skin
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        IconButton(onClick = onDismissRequest) {
+                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.generic_close))
+                        }
                         Text(
                             modifier = Modifier.weight(1f),
                             text = stringResource(R.string.skin_studio_title, BuildKeys.LAUNCHER_NAME),
-                            style = MaterialTheme.typography.titleLarge
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        TextButton(onClick = onManageAccount) {
-                            Text(stringResource(R.string.skin_studio_change_skin))
-                        }
-                        TextButton(onClick = onDismissRequest) {
-                            Text(stringResource(R.string.generic_close))
+                        IconButton(onClick = onManageAccount) {
+                            Icon(painterResource(R.drawable.ic_checkroom), contentDescription = stringResource(R.string.skin_studio_change_skin))
                         }
                     }
 
@@ -217,70 +229,117 @@ fun SkinStudioDialog(
                         modifier = Modifier
                             .weight(1f)
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FORMATS.forEachIndexed { index, (label, _) ->
-                                FilterChip(
-                                    selected = format == index,
-                                    onClick = { format = index },
-                                    label = { Text(label) }
-                                )
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        //Formato: tres segmentos del mismo ancho
+                        StudioSegments(
+                            labels = FORMATS.map { it.first },
+                            selected = format
+                        ) { format = it }
+                        //Fondos: seis casillas repartidas de forma simétrica
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             BACKGROUNDS.forEachIndexed { index, colors ->
                                 Box(
                                     modifier = Modifier
-                                        .size(44.dp)
+                                        .weight(1f)
+                                        .aspectRatio(1f)
                                         .clip(MaterialTheme.shapes.small)
                                         .background(
                                             Brush.verticalGradient(colors ?: listOf(Color.Gray, Color.LightGray))
                                         )
                                         .border(
-                                            width = if (background == index) 3.dp else 0.dp,
-                                            color = if (background == index) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                            width = if (background == index) 3.dp else 1.dp,
+                                            color = if (background == index) MaterialTheme.colorScheme.onSurface
+                                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
                                             shape = MaterialTheme.shapes.small
                                         )
                                         .clickable { background = index }
                                 )
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                selected = !selfie,
-                                onClick = { selfie = false },
-                                label = { Text(stringResource(R.string.skin_studio_free)) }
-                            )
-                            FilterChip(
-                                selected = selfie,
-                                onClick = { selfie = true },
-                                label = { Text(stringResource(R.string.skin_studio_selfie)) }
-                            )
-                            FilterChip(
-                                selected = duo,
-                                onClick = { duo = !duo },
-                                label = { Text(stringResource(R.string.skin_studio_duo)) }
-                            )
+                        //Foto en dúo, a todo el ancho
+                        Surface(
+                            onClick = { duo = !duo },
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (duo) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f) else Color.Transparent,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+                            ) {
+                                Icon(painterResource(R.drawable.ic_group_filled), null, Modifier.size(20.dp))
+                                Text(stringResource(R.string.skin_studio_duo), fontWeight = FontWeight.Medium)
+                            }
                         }
+                        //Libre / Selfi
+                        StudioSegments(
+                            labels = listOf(
+                                stringResource(R.string.skin_studio_free),
+                                stringResource(R.string.skin_studio_selfie)
+                            ),
+                            selected = if (selfie) 1 else 0
+                        ) { selfie = it == 1 }
+                        Text("Editar pose", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         PoseSlider(R.string.skin_studio_turn, turn, -180f..180f) { turn = it }
                         PoseSlider(R.string.skin_studio_tilt, tilt, -30f..30f) { tilt = it }
                         PoseSlider(R.string.skin_studio_right_arm, rightArm, 0f..160f) { rightArm = it }
                         PoseSlider(R.string.skin_studio_left_arm, leftArm, 0f..160f) { leftArm = it }
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { export(share = true) }) {
-                            Text(stringResource(R.string.generic_share))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(
+                            modifier = Modifier.size(52.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            shape = MaterialTheme.shapes.medium,
+                            onClick = { export(share = true) }
+                        ) {
+                            Icon(painterResource(R.drawable.ic_share_filled), contentDescription = stringResource(R.string.generic_share))
                         }
                         Button(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).height(52.dp),
+                            shape = MaterialTheme.shapes.medium,
                             onClick = { export(share = false) }
                         ) {
-                            Text(stringResource(R.string.generic_save))
+                            Text(stringResource(R.string.generic_save), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Selector segmentado con segmentos del mismo ancho. */
+@Composable
+private fun StudioSegments(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    val line = MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .border(1.dp, line.copy(alpha = 0.3f), MaterialTheme.shapes.medium)
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        labels.forEachIndexed { index, label ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(if (index == selected) line.copy(alpha = 0.18f) else Color.Transparent)
+                    .clickable { onSelect(index) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label,
+                    fontWeight = if (index == selected) FontWeight.Bold else FontWeight.Normal
+                )
             }
         }
     }

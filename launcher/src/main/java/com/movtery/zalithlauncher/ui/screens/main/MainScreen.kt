@@ -195,12 +195,7 @@ fun MainScreen(
                         screenKey = NormalNavKey.Instances
                     )
                 },
-                onWorkspace = {
-                    screenBackStackModel.mainScreen.removeAndNavigateTo(
-                        removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = NormalNavKey.Workspace
-                    )
-                },
+                onWorkspace = { screenBackStackModel.navigateToDownload() },
                 onControls = {
                     screenBackStackModel.mainScreen.removeAndNavigateTo(
                         removes = screenBackStackModel.clearBeforeNavKeys,

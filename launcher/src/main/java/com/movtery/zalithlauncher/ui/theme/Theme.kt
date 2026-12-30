@@ -765,11 +765,11 @@ fun X71x7Theme(
             colorScheme = currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
             shapes = androidx.compose.material3.Shapes(
-                extraSmall = CutCornerShape(3.dp),
-                small = CutCornerShape(5.dp),
-                medium = CutCornerShape(8.dp),
-                large = CutCornerShape(10.dp),
-                extraLarge = CutCornerShape(14.dp)
+                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                small = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                large = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
             ),
             typography = AppTypography,
             content = content

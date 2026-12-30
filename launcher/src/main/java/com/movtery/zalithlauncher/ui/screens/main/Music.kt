@@ -45,9 +45,8 @@ internal fun MusicButton() {
             player?.release()
         }
     }
-    SideButton(
+    IconNavButton(
         R.drawable.ic_music_note, if (playing) "Pausar" else "Música", playing,
-        alwaysClickable = true,
         onLongClick = { picker.launch(arrayOf("audio/*")) }
     ) {
         if (track == null) picker.launch(arrayOf("audio/*")) else playing = !playing

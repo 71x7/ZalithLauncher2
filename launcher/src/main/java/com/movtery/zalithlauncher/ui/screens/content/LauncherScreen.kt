@@ -19,23 +19,27 @@
 // Modificado por 71x7 (2026). GPL-3.0
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import com.movtery.zalithlauncher.game.account.wardrobe.toArmModel
+import com.movtery.zalithlauncher.ui.components.PetModelView
+import com.movtery.zalithlauncher.ui.screens.main.summaryText
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.layout.ContentScale
 import com.movtery.zalithlauncher.ui.screens.content.elements.SkinStudioDialog
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,7 +59,6 @@ import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.movtery.zalithlauncher.ui.screens.main.SkinHead
-import com.movtery.zalithlauncher.ui.screens.main.summaryText
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -102,6 +105,17 @@ fun LauncherScreen(
         }
         val toDownload = { backStackViewModel.navigateToDownload() }
 
+        val skin by produceState<ByteArray?>(null, account) {
+            value = withContext(Dispatchers.IO) {
+                account?.getSkinFile()?.takeIf { it.exists() }?.readBytes()
+            }
+        }
+        val toSocial = {
+            backStackViewModel.mainScreen.removeAndNavigateTo(
+                removes = backStackViewModel.clearBeforeNavKeys,
+                screenKey = NormalNavKey.Multiplayer
+            )
+        }
         val line = Color.White.copy(alpha = 0.3f)
         val card = Color.Black.copy(alpha = 0.7f)
         val shape = RoundedCornerShape(12.dp)
@@ -111,107 +125,151 @@ fun LauncherScreen(
                 .padding(horizontal = 28.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .width(270.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    onClick = { version?.let(navigateToVersions) ?: toDownload() },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = shape,
-                    color = card,
-                    contentColor = Color.White
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                //Velo oscuro a la izquierda para que el texto se lea sobre el fondo
+                Box(
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxHeight()
+                        .fillMaxWidth(0.62f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent))
+                        )
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxHeight()
+                        .fillMaxWidth(0.55f)
+                        .padding(start = 12.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
                 ) {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp))
-                            Text(
-                                lastPlayed?.let { SimpleDateFormat("d MMM yyyy", Locale("es")).format(Date(it)) } ?: "Sin partidas",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Image(painterResource(R.drawable.img_minecraft), null, Modifier.size(20.dp))
-                            Text(
-                                version?.let { "${it.summaryText()}  •  $mods Mods" } ?: "Sin instancias",
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp), tint = Color.White)
+                        Text(
+                            lastPlayed?.let { SimpleDateFormat("d MMM yyyy", Locale("es")).format(Date(it)) } ?: "Sin partidas",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White
+                        )
                     }
-                }
-                //Botón dividido: jugar + selector de instancia
-                Surface(shape = shape, color = Color(0xFFE6E6E6), contentColor = Color.Black) {
-                    Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clickable { if (version == null) toDownload() else onLaunchGame(null) },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally)
+                    Text(
+                        text = version?.getVersionName() ?: "Sin instancias",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Image(painterResource(R.drawable.img_minecraft), null, Modifier.size(22.dp))
+                        Text(
+                            version?.let { "${it.summaryText()}  •  $mods Mods" } ?: "Crea una instancia para jugar",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        //Botón dividido: jugar + selector de instancia
+                        Surface(
+                            modifier = Modifier.weight(1.25f),
+                            shape = shape,
+                            color = Color(0xFFE6E6E6),
+                            contentColor = Color.Black
                         ) {
-                            Icon(painterResource(R.drawable.ic_play_arrow_filled), null, Modifier.size(32.dp))
-                            Text("Jugar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        }
-                        Box(Modifier.width(1.dp).height(28.dp).background(Color.Black.copy(alpha = 0.4f)))
-                        Box {
-                            Box(
-                                modifier = Modifier
-                                    .clickable { if (versions.isEmpty()) toDownload() else showVersions = true }
-                                    .fillMaxHeight()
-                                    .padding(horizontal = 18.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(painterResource(R.drawable.ic_keyboard_arrow_down), "Elegir instancia")
-                            }
-                            DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
-                                versions.forEach { item ->
-                                    DropdownMenuItem(
-                                        text = { Text(item.getVersionName()) },
-                                        onClick = {
-                                            VersionsManager.saveVersion(item)
-                                            showVersions = false
+                            Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .clickable { if (version == null) toDownload() else onLaunchGame(null) },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+                                ) {
+                                    Icon(painterResource(R.drawable.ic_play_arrow_filled), null, Modifier.size(30.dp))
+                                    Text("Jugar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                }
+                                Box(Modifier.width(1.dp).height(28.dp).background(Color.Black.copy(alpha = 0.4f)))
+                                Box {
+                                    Box(
+                                        modifier = Modifier
+                                            .clickable { if (versions.isEmpty()) toDownload() else showVersions = true }
+                                            .fillMaxHeight()
+                                            .padding(horizontal = 16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(painterResource(R.drawable.ic_keyboard_arrow_down), "Elegir instancia")
+                                    }
+                                    DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
+                                        versions.forEach { item ->
+                                            DropdownMenuItem(
+                                                text = { Text(item.getVersionName()) },
+                                                onClick = {
+                                                    VersionsManager.saveVersion(item)
+                                                    showVersions = false
+                                                }
+                                            )
                                         }
-                                    )
+                                    }
                                 }
                             }
                         }
+                        Surface(
+                            onClick = toDownload,
+                            modifier = Modifier.weight(1f).height(52.dp),
+                            shape = shape,
+                            color = card,
+                            contentColor = Color.White,
+                            border = BorderStroke(1.dp, line)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+                            ) {
+                                Icon(painterResource(R.drawable.ic_download), null, Modifier.size(22.dp))
+                                Text("Versiones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    TextButton(onClick = { if (version == null) toDownload() else onLaunchGame(null) }) {
+                        Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp), tint = Color.White)
+                        Spacer(Modifier.width(10.dp))
+                        Text("Recordar última partida", color = Color.White)
                     }
                 }
+                //Personaje a la derecha y lápiz de apariencia
+                PetModelView(
+                    modifier = Modifier.align(Alignment.CenterEnd).width(300.dp).fillMaxHeight(),
+                    skin = skin,
+                    arm = account?.skinModelType?.toArmModel(),
+                    yaw = -0.5f
+                )
                 Surface(
-                    onClick = toDownload,
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
+                    onClick = openStudio,
+                    modifier = Modifier.align(Alignment.BottomEnd).size(48.dp),
                     shape = shape,
                     color = card,
                     contentColor = Color.White,
                     border = BorderStroke(1.dp, line)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally)
-                    ) {
-                        Icon(painterResource(R.drawable.ic_download), null, Modifier.size(24.dp))
-                        Text("Versiones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_edit_outlined), contentDescription = "Editar apariencia")
                     }
-                }
-                TextButton(onClick = { if (version == null) toDownload() else onLaunchGame(null) }) {
-                    Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp), tint = Color.White)
-                    Spacer(Modifier.width(12.dp))
-                    Text("Recordar última partida", color = Color.White)
                 }
             }
             Row(
                 modifier = Modifier.fillMaxWidth().height(100.dp),
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                HomeTile(R.drawable.ic_star_filled, R.drawable.tile_news, "Novedades", "Descubre las últimas actualizaciones") { showNews = true }
-                HomeTile(R.drawable.ic_checkroom, R.drawable.tile_style, "Apariencia", "Personaliza tu perfil") { openStudio() }
-                HomeTile(R.drawable.ic_extension_outlined, R.drawable.tile_addons, "Complementos", "Mejora tu experiencia") { toDownload() }
+                HomeTile(R.drawable.ic_group_filled, R.drawable.tile_addons, "Multijugador", "Juega con amigos") { toSocial() }
+                HomeTile(R.drawable.ic_checkroom, R.drawable.tile_style, "Apariencia", "Skins y capas") { openStudio() }
+                HomeTile(R.drawable.ic_star_filled, R.drawable.tile_news, "Novedades", "Últimas actualizaciones") { showNews = true }
             }
             //Aviso exigido por las condiciones adicionales de la licencia
             Text("71x7 Launcher · Versión modificada no oficial", style = MaterialTheme.typography.labelSmall)
@@ -248,7 +306,7 @@ private fun RowScope.HomeTile(icon: Int, art: Int, title: String, subtitle: Stri
                 contentScale = ContentScale.Crop
             )
             Column(
-                modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 28.dp),
+                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.62f).padding(start = 16.dp),
                 verticalArrangement = Arrangement.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

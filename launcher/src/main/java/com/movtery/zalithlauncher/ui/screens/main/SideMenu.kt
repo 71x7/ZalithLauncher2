@@ -59,6 +59,7 @@ internal fun TopNav(
         }
     }
     var menu by remember { mutableStateOf(false) }
+    val showName = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp > 980
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -68,11 +69,6 @@ internal fun TopNav(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(painterResource(R.drawable.logo_71x7), contentDescription = null, modifier = Modifier.size(28.dp, 32.dp))
-        TopDivider()
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("71x7", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-            Text("LAUNCHER", style = MaterialTheme.typography.labelSmall)
-        }
         TopDivider()
         Row(
             modifier = Modifier
@@ -99,9 +95,25 @@ internal fun TopNav(
             if (panel == 3) NotificationsPanel { panel = 0 }
         }
         IconNavButton(R.drawable.ic_settings_filled, "Ajustes",
-            mainScreenKey is NestedNavKey.Settings, onSettings)
+            mainScreenKey is NestedNavKey.Settings, onClick = onSettings)
         TopDivider()
-        SkinHead(skin, account?.username, Modifier.size(32.dp).clip(CircleShape).clickable(onClick = onAccount))
+        Row(
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onAccount).padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SkinHead(skin, account?.username, Modifier.size(32.dp))
+            if (showName) {
+                Text(
+                    account?.username ?: "Iniciar sesión",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 90.dp)
+                )
+            }
+        }
         Box {
             IconButton(onClick = { menu = true }) {
                 Icon(painterResource(R.drawable.ic_keyboard_arrow_down), contentDescription = "Más")
@@ -155,10 +167,17 @@ internal fun SkinHead(skin: ByteArray?, name: String?, modifier: Modifier = Modi
 
 /** Botón solo con icono (campana, ajustes…), con la misma barra inferior que los demás. */
 @Composable
-internal fun IconNavButton(icon: Int, description: String, selected: Boolean, onClick: () -> Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+internal fun IconNavButton(
+    icon: Int,
+    description: String,
+    selected: Boolean,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
     val content = MaterialTheme.colorScheme.onSurface.copy(alpha = if (selected) 1f else 0.7f)
     Column(
-        modifier = Modifier.clickable(onClick = onClick).width(44.dp).fillMaxHeight(),
+        modifier = Modifier.combinedClickable(onLongClick = onLongClick, onClick = onClick).width(42.dp).fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -189,9 +208,9 @@ internal fun SideButton(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Icon(painterResource(icon), contentDescription = null, tint = content,
                 modifier = Modifier.size(22.dp))
