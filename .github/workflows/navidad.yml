@@ -1,59 +1,56 @@
-permission_required: false
-enabled: true
-to_find:
-  '1':
-    type: 'block: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHBzOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzEyOTE5YzY3MzE3Yzc2Nzg0MzhmZjUyMGM5OGRkZTBlM2I0ZDY4NzY5Yzg5MzhhNWEzZGUyOTY4ZWRmYzczMTQifX19'
-    location: -541.0;88.0;-120.0;world
-  '2':
-    type: 'block: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHBzOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzEyOTE5YzY3MzE3Yzc2Nzg0MzhmZjUyMGM5OGRkZTBlM2I0ZDY4NzY5Yzg5MzhhNWEzZGUyOTY4ZWRmYzczMTQifX19'
-    location: -518.0;89.0;-169.0;world
-  '3':
-    type: 'block: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHBzOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzEyOTE5YzY3MzE3Yzc2Nzg0MzhmZjUyMGM5OGRkZTBlM2I0ZDY4NzY5Yzg5MzhhNWEzZGUyOTY4ZWRmYzczMTQifX19'
-    location: -492.0;88.0;-229.0;world
-  '4':
-    type: 'block: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHBzOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzEyOTE5YzY3MzE3Yzc2Nzg0MzhmZjUyMGM5OGRkZTBlM2I0ZDY4NzY5Yzg5MzhhNWEzZGUyOTY4ZWRmYzczMTQifX19'
-    location: -602.0;126.0;-172.0;world
-  '5':
-    type: 'block: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHBzOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzEyOTE5YzY3MzE3Yzc2Nzg0MzhmZjUyMGM5OGRkZTBlM2I0ZDY4NzY5Yzg5MzhhNWEzZGUyOTY4ZWRmYzczMTQifX19'
-    location: -596.0;88.0;-231.0;world
-default_actions:
-  find_chat_message:
-  - ''
-  - '&#EF7D7D&lREGALOS &8» &aHas descubierto un regalo &7(&e%current%&8/&e%total%&7)'
-  - '&#EF7D7D&lREGALOS &8» &7¡Sigue buscando los que faltan!'
-  - ''
-  find_title_message:
-    title: '&#EF7D7D&lREGALO &e%current%&8/&e%total%'
-    subtitle: '&7¡Has descubierto un regalo!'
-    fadeIn: 10
-    stay: 40
-    fadeOut: 10
-  find_sound: BLOCK_NOTE_BLOCK_PLING;10;1.8
-  find_effects_are_random: false
-last_actions:
-  find_chat_message:
-  - ''
-  - '&#EF7D7D&lREGALOS &8» &aHas descubierto un regalo &7(&e%current%&8/&e%total%&7)'
-  - '&#EF7D7D&lREGALOS &8» &e¡Has encontrado todos los regalos!'
-  - '&#EF7D7D&lREGALOS &8» &7Recompensa: &#EF7D7D&lS&#E54F4F&lA&#F37171&lN&#FA9A9A&lT&#F37878&lA &7(hasta el &e25 de diciembre&7)'
-  - ''
-  find_title_message:
-    title: '&#EF7D7D&l¡HO HO HO!'
-    subtitle: '&aHas ganado el rango &#EF7D7D&lS&#E54F4F&lA&#F37171&lN&#FA9A9A&lT&#F37878&lA'
-    fadeIn: 20
-    stay: 60
-    fadeOut: 20
-  find_sound: ENTITY_PLAYER_LEVELUP;10;1
-  find_effects_are_random: false
-  find_effects:
-  - 'firework: colors:RED,WHITE type:BALL offsetY:0.8 fade:GREEN'
-  find_commands:
-  - lp user %player% parent addtemp santa 1798243199
-display_particles:
-  enabled: true
-  speed: 5
-  list_of_particles:
-    particle1:
-      particle: FLAME
-      speed: 0.01
-      offset_y: '0.8'
+name: Compilar 71x7 Navidad
+on:
+  push:
+    branches: [71x7-navidad]
+  workflow_dispatch:
+concurrency:
+  group: navidad-release
+  cancel-in-progress: true
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      variant: Debug
+      version_offset: ${{ github.run_number }}
+    secrets: inherit
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: debug apk*
+          path: apks
+          merge-multiple: true
+      - name: Publicar actualización
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OFFSET: ${{ github.run_number }}
+        run: |
+          python3 - <<'EOF'
+          import datetime, glob, json, os, shutil, subprocess
+          props = dict(l.strip().split('=', 1) for l in open('gradle.properties', encoding='utf-8')
+                       if '=' in l and not l.startswith('#'))
+          code = int(props['launcher_version_code'].strip()) + int(os.environ['OFFSET'])
+          version = props['launcher_version_name'].strip() + '-' + os.environ['OFFSET']
+          base = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/releases/download/navidad-latest/'
+          os.makedirs('out')
+          files = []
+          for apk in sorted(glob.glob('apks/*.apk')):
+              arch = next((a for a in ('arm64', 'arm', 'x86_64', 'x86') if apk.endswith('-' + a + '.apk')), 'all')
+              name = '71x7-' + arch + '.apk'
+              shutil.copy(apk, 'out/' + name)
+              files.append({'file_name': name, 'uri': base + name, 'arch': arch, 'size': os.path.getsize(apk)})
+          assert files, 'No hay APKs'
+          notes = subprocess.check_output(['git', 'log', '-1', '--pretty=%s'], text=True).strip()
+          data = {'code': code, 'version': version,
+                  'created_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                  'files': files, 'default_body': {'language': 'es', 'markdown': notes}, 'bodies': []}
+          json.dump(data, open('out/latest.json', 'w', encoding='utf-8'), ensure_ascii=False)
+          EOF
+          gh release delete navidad-latest --yes --cleanup-tag || true
+          gh release create navidad-latest out/* --target "$GITHUB_SHA" --title "71x7 Navidad (última)" --notes "Compilación automática"
