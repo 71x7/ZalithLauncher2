@@ -18,6 +18,15 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
+import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -48,16 +57,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -88,7 +91,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.Transparent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -152,7 +154,6 @@ import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.SimpleListDialog
 import com.movtery.zalithlauncher.ui.components.SingleLineTextCheck
 import com.movtery.zalithlauncher.ui.components.fadeEdge
-import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.content.elements.ChangeSkin.SkinModel
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutTextItem
@@ -455,93 +456,107 @@ fun LoginMenuDialog(
     onAddAuthServer: () -> Unit,
     onDeleteAuthServer: (server: AuthServer) -> Unit,
 ) {
-    val account by com.movtery.zalithlauncher.game.account.AccountsManager.currentAccountFlow
-        .collectAsStateWithLifecycle()
-    val skin by produceState<ByteArray?>(null, account) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            account?.getSkinFile()?.takeIf { it.exists() }?.readBytes()
-        }
-    }
-    val line = MaterialTheme.colorScheme.onSurface
-
+    val line = Color.White.copy(alpha = 0.3f)
     AppDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-            contentColor = line
-        ) {
-            Row(Modifier.fillMaxSize()) {
-                //Panel izquierdo: personaje sobre degradado y botón de volver
-                Box(
-                    modifier = Modifier
-                        .weight(0.42f)
-                        .fillMaxHeight()
-                        .background(
-                            androidx.compose.ui.graphics.Brush.verticalGradient(
-                                listOf(line.copy(alpha = 0.04f), line.copy(alpha = 0.22f))
-                            )
-                        )
-                ) {
-                    com.movtery.zalithlauncher.ui.components.PetModelView(
-                        modifier = Modifier.align(Alignment.Center).fillMaxHeight(0.9f).fillMaxWidth(),
-                        skin = skin,
-                        arm = account?.skinModelType?.toArmModel(),
-                        yaw = -0.5f
-                    )
-                    Surface(
-                        onClick = onDismissRequest,
-                        modifier = Modifier.padding(20.dp).size(52.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, line.copy(alpha = 0.3f))
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Surface(
+                modifier = Modifier
+                    .width(460.dp)
+                    .heightIn(max = rememberDialogMaxHeight()),
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xF2141414),
+                contentColor = Color.White,
+                border = androidx.compose.foundation.BorderStroke(1.dp, line)
+            ) {
+                Box {
+                    IconButton(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                        onClick = onDismissRequest
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.generic_close))
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.generic_close))
+                    }
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 28.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        MicrosoftMark(Modifier.size(44.dp))
+                        Text(
+                            "Iniciar sesión con Microsoft",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        Text(
+                            "Inicia sesión con tu cuenta de Microsoft para acceder a Minecraft.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.75f),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Surface(
+                            onClick = { onMicrosoftLogin(); onDismissRequest() },
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFF1FA83C),
+                            contentColor = Color.White
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+                            ) {
+                                Icon(painterResource(R.drawable.ic_dashboard_filled), null, Modifier.size(22.dp))
+                                Text("Iniciar sesión con Microsoft", fontWeight = FontWeight.Bold)
+                            }
                         }
-                    }
-                }
-                //Panel derecho: título, descripción y opciones
-                Column(
-                    modifier = Modifier
-                        .weight(0.58f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 40.dp, vertical = 36.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Text("Gestor de cuentas", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black)
-                    Text(
-                        "Elige cómo iniciar sesión y administra las cuentas Java guardadas.",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    LoginOption(stringResource(R.string.account_type_microsoft), filled = true) {
-                        onMicrosoftLogin(); onDismissRequest()
-                    }
-                    LoginOption(stringResource(R.string.account_type_local), filled = false) {
-                        onLocalLogin(); onDismissRequest()
-                    }
-                    authServers.forEach { server ->
-                        LoginOption(
-                            title = server.serverName,
-                            filled = false,
-                            trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(Modifier.weight(1f).height(1.dp).background(line))
+                            Text("o", color = Color.White.copy(alpha = 0.8f))
+                            Box(Modifier.weight(1f).height(1.dp).background(line))
+                        }
+                        Surface(
+                            onClick = { onLocalLogin(); onDismissRequest() },
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.White.copy(alpha = 0.08f),
+                            contentColor = Color.White,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, line)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+                            ) {
+                                Icon(painterResource(R.drawable.ic_person_outlined), null, Modifier.size(22.dp))
+                                Text("Iniciar sesión no premium", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        authServers.forEach { server ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(modifier = Modifier.weight(1f), onClick = { onAuthServerLogin(server); onDismissRequest() }) {
+                                    Text(server.serverName, color = Color.White, maxLines = 1)
+                                }
                                 IconButton(onClick = { onDeleteAuthServer(server) }) {
                                     Icon(
-                                        painter = painterResource(R.drawable.ic_delete_outlined),
+                                        painterResource(R.drawable.ic_delete_outlined),
                                         contentDescription = stringResource(R.string.generic_delete)
                                     )
                                 }
                             }
-                        ) {
-                            onAuthServerLogin(server); onDismissRequest()
                         }
-                    }
-                    LoginOption(stringResource(R.string.account_add_new_server_button), filled = false) {
-                        onAddAuthServer(); onDismissRequest()
+                        TextButton(onClick = { onAddAuthServer(); onDismissRequest() }) {
+                            Text("Servidor de autenticación", color = Color.White.copy(alpha = 0.8f))
+                        }
+                        TextButton(onClick = onDismissRequest) {
+                            Text(stringResource(R.string.generic_cancel), color = Color.White)
+                        }
                     }
                 }
             }
@@ -549,29 +564,17 @@ fun LoginMenuDialog(
     }
 }
 
+/** Logotipo de cuatro cuadros de Microsoft, dibujado con código. */
 @Composable
-private fun LoginOption(
-    title: String,
-    filled: Boolean,
-    trailing: (@Composable () -> Unit)? = null,
-    onClick: () -> Unit
-) {
-    val line = MaterialTheme.colorScheme.onSurface
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(60.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = if (filled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = if (filled) MaterialTheme.colorScheme.onPrimary else line,
-        border = if (filled) null else androidx.compose.foundation.BorderStroke(1.dp, line.copy(alpha = 0.3f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            if (trailing != null) trailing() else Icon(painterResource(R.drawable.ic_login), null, Modifier.size(22.dp))
-        }
+private fun MicrosoftMark(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val gap = size.width * 0.06f
+        val cell = (size.width - gap) / 2f
+        val boxSize = androidx.compose.ui.geometry.Size(cell, cell)
+        drawRect(Color(0xFFF25022), androidx.compose.ui.geometry.Offset(0f, 0f), boxSize)
+        drawRect(Color(0xFF7FBA00), androidx.compose.ui.geometry.Offset(cell + gap, 0f), boxSize)
+        drawRect(Color(0xFF00A4EF), androidx.compose.ui.geometry.Offset(0f, cell + gap), boxSize)
+        drawRect(Color(0xFFFFB900), androidx.compose.ui.geometry.Offset(cell + gap, cell + gap), boxSize)
     }
 }
 

@@ -433,7 +433,7 @@
     <string name="account_supporting_email_invalid_empty">Correo electrónico requerido</string>
     <string name="account_supporting_password_invalid_empty">Contraseña requerida</string>
     <string name="account_supporting_microsoft_tip_title">Añadir cuenta de Microsoft</string>
-    <string name="account_supporting_microsoft_tip_link_text">Atajos que podrías necesitar:</string>
+    <string name="account_supporting_microsoft_tip_link_text">Enlaces útiles:</string>
     <string name="account_supporting_microsoft_tip_link_purchase">Comprar Minecraft</string>
     <string name="account_supporting_microsoft_tip_link_make_gameid">Crear perfil / Editar nombre de perfil</string>
     <string name="account_supporting_microsoft_tip_hint_t1">Por favor, sigue los pasos a continuación para agregar tu cuenta:</string>
@@ -456,7 +456,7 @@
     <string name="account_microsoft_verify_game_ownership">Comprobando propiedad del juego</string>
     <string name="account_microsoft_getting_player_profile">Obteniendo perfil</string>
     <string name="account_microsoft_exit_by_user">Dejaste la página web, así que el proceso de inicio de sesión de Microsoft ha sido cancelado para ti.</string>
-    <string name="account_local_create_account">Crear cuenta Offline</string>
+    <string name="account_local_create_account">Crear cuenta no premium</string>
     <string name="account_other_login_baseurl_not_set">URL base no establecida</string>
     <string name="account_other_login_getting_full_url">Resolviendo URL</string>
     <string name="account_other_login_getting_server_info">Obteniendo información del servidor</string>

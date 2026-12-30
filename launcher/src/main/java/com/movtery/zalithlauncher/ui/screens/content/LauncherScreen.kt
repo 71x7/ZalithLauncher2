@@ -19,6 +19,10 @@
 // Modificado por 71x7 (2026). GPL-3.0
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -125,7 +129,8 @@ fun LauncherScreen(
                 .padding(horizontal = 28.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                val heroH = maxHeight
                 //Velo oscuro a la izquierda para que el texto se lea sobre el fondo
                 Box(
                     Modifier
@@ -134,7 +139,7 @@ fun LauncherScreen(
                         .fillMaxWidth(0.62f)
                         .clip(RoundedCornerShape(18.dp))
                         .background(
-                            Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent))
+                            Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))
                         )
                 )
                 Column(
@@ -146,13 +151,15 @@ fun LauncherScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp), tint = Color.White)
-                        Text(
-                            lastPlayed?.let { SimpleDateFormat("d MMM yyyy", Locale("es")).format(Date(it)) } ?: "Sin partidas",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Color.White
-                        )
+                    lastPlayed?.let { stamp ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp), tint = Color.White)
+                            Text(
+                                SimpleDateFormat("d MMM yyyy", Locale("es")).format(Date(stamp)),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White
+                            )
+                        }
                     }
                     Text(
                         text = version?.getVersionName() ?: "Sin instancias",
@@ -165,7 +172,14 @@ fun LauncherScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Image(painterResource(R.drawable.img_minecraft), null, Modifier.size(22.dp))
                         Text(
-                            version?.let { "${it.summaryText()}  •  $mods Mods" } ?: "Crea una instancia para jugar",
+                            version?.let { current ->
+                                val info = current.getVersionInfo()
+                                listOfNotNull(
+                                    info?.let { "Minecraft ${it.minecraftVersion}" } ?: "Minecraft",
+                                    info?.primaryLoader?.loader?.displayName ?: "Vanilla",
+                                    "$mods Mods"
+                                ).joinToString("  ·  ")
+                            } ?: "Pulsa Versiones para instalar una",
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
                             maxLines = 1,
@@ -243,13 +257,24 @@ fun LauncherScreen(
                         Text("Recordar última partida", color = Color.White)
                     }
                 }
-                //Personaje a la derecha y lápiz de apariencia
-                PetModelView(
-                    modifier = Modifier.align(Alignment.CenterEnd).width(300.dp).fillMaxHeight(),
-                    skin = skin,
-                    arm = account?.skinModelType?.toArmModel(),
-                    yaw = -0.5f
-                )
+                //Personaje grande a la derecha, recortado por el borde inferior.
+                //Sin skin (cuenta no premium) se muestra Steve por defecto.
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .width(340.dp)
+                        .fillMaxHeight()
+                        .clipToBounds()
+                ) {
+                    PetModelView(
+                        modifier = Modifier
+                            .requiredSize(heroH * 2.5f, heroH * 2.6f)
+                            .offset(y = heroH * 0.6f),
+                        skin = skin,
+                        arm = if (skin != null) account?.skinModelType?.toArmModel() else null,
+                        yaw = -0.35f
+                    )
+                }
                 Surface(
                     onClick = openStudio,
                     modifier = Modifier.align(Alignment.BottomEnd).size(48.dp),
@@ -271,8 +296,6 @@ fun LauncherScreen(
                 HomeTile(R.drawable.ic_checkroom, R.drawable.tile_style, "Apariencia", "Skins y capas") { openStudio() }
                 HomeTile(R.drawable.ic_star_filled, R.drawable.tile_news, "Novedades", "Últimas actualizaciones") { showNews = true }
             }
-            //Aviso exigido por las condiciones adicionales de la licencia
-            Text("71x7 Launcher · Versión modificada no oficial", style = MaterialTheme.typography.labelSmall)
         }
         if (showNews) NewsDialog { showNews = false }
         val studioAccount = account
