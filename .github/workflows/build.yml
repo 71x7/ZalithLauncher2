@@ -7,6 +7,10 @@ on:
       variant:
         required: true
         type: string
+      version_offset:
+        required: false
+        type: string
+        default: ""
     secrets:
       KEY_PASSWORD:
         required: false
@@ -87,9 +91,16 @@ jobs:
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
       - name: Build APK for ${{ matrix.arch }}
+        env:
+          VERSION_OFFSET: ${{ inputs.version_offset }}
         run: |
           chmod +x gradlew
-          ./gradlew launcher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }}
+          extra=""
+          if [ -n "$VERSION_OFFSET" ]; then
+            base=$(grep '^launcher_version_code=' gradle.properties | cut -d= -f2 | tr -d ' \r')
+            extra="-Plauncher_version_code=$((base + VERSION_OFFSET))"
+          fi
+          ./gradlew launcher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} $extra
 
       - name: Upload Release APK for ${{ matrix.arch }}
         if: inputs.variant == 'Release'
