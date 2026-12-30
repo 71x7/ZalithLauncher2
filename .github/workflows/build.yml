@@ -97,7 +97,7 @@ jobs:
           chmod +x gradlew
           extra=""
           if [ -n "$VERSION_OFFSET" ]; then
-            base=$(grep '^launcher_version_code=' gradle.properties | cut -d= -f2 | tr -d ' \r')
+            base=$(grep '^launcher_version_code=' launcher/gradle.properties | cut -d= -f2 | tr -d ' \r')
             extra="-Plauncher_version_code=$((base + VERSION_OFFSET))"
           fi
           ./gradlew launcher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} $extra

@@ -33,7 +33,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import datetime, glob, json, os, shutil, subprocess
-          props = dict(l.strip().split('=', 1) for l in open('gradle.properties', encoding='utf-8')
+          props = dict(l.strip().split('=', 1) for l in open('launcher/gradle.properties', encoding='utf-8')
                        if '=' in l and not l.startswith('#'))
           code = int(props['launcher_version_code'].strip()) + int(os.environ['OFFSET'])
           version = props['launcher_version_name'].strip() + '-' + os.environ['OFFSET']
