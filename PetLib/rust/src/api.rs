@@ -174,6 +174,11 @@ impl PetModel {
         self.skeleton.set_yaw_target(yaw);
     }
 
+    /// 手动姿态（弧度）
+    pub fn set_manual_pose(&mut self, pose: [f32; 5]) {
+        self.skeleton.manual_pose = pose;
+    }
+
     pub fn model_yaw(&self) -> f32 {
         self.skeleton.model_yaw()
     }

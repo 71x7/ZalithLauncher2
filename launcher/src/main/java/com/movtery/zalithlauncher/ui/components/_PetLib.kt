@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.ui.components
 
 import android.content.Context
+import android.view.TextureView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,6 +41,7 @@ import com.movtery.petlib.ArmModel
 import com.movtery.petlib.PetAnimation
 import com.movtery.petlib.PetController
 import com.movtery.petlib.PetGazeRouter
+import com.movtery.petlib.PetPose
 import com.movtery.petlib.PetPreview
 import com.movtery.petlib.PetTapReaction
 
@@ -149,6 +151,8 @@ fun PetModelView(
     gazeEnabled: Boolean = true,
     safeArea: Dp = 8.dp,
     useGpu: Boolean = true,
+    pose: PetPose? = null,
+    onTextureView: ((TextureView) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val petController = remember(useGpu) {
@@ -176,6 +180,9 @@ fun PetModelView(
         if (animation != null) {
             petController.playAnimation(animation, animationSpeed)
         }
+    }
+    LaunchedEffect(petController, pose) {
+        if (pose != null) petController.setPose(pose)
     }
     LaunchedEffect(petController, yaw) {
         petController.setModelYaw(yaw)
@@ -218,6 +225,7 @@ fun PetModelView(
             previewSize = it.size
         },
         tapReaction = tapReaction,
-        dragYaw = dragYaw
+        dragYaw = dragYaw,
+        onTextureView = onTextureView
     )
 }

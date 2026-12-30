@@ -19,6 +19,7 @@
 // Modificado por 71x7 (2026). GPL-3.0
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.screens.content.elements.SkinStudioDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -80,6 +81,7 @@ fun LauncherScreen(
         val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
         var showVersions by remember { mutableStateOf(false) }
         var showNews by remember { mutableStateOf(false) }
+        var showStudio by remember { mutableStateOf(false) }
 
         val mods by produceState(0, version) {
             value = withContext(Dispatchers.IO) {
@@ -101,6 +103,9 @@ fun LauncherScreen(
         }
         val toAccount = {
             backStackViewModel.mainScreen.navigateTo(NormalNavKey.AccountManager(FirstLoginMenu.NONE))
+        }
+        val openStudio: () -> Unit = {
+            if (account != null) showStudio = true else toAccount()
         }
         val toDownload = { backStackViewModel.navigateToDownload() }
 
@@ -214,7 +219,7 @@ fun LauncherScreen(
                     animation = PetAnimation.Idle
                 )
                 Surface(
-                    onClick = toAccount,
+                    onClick = openStudio,
                     modifier = Modifier.align(Alignment.BottomEnd).size(48.dp),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -232,13 +237,24 @@ fun LauncherScreen(
                 HomeTile(R.drawable.ic_group_filled, "Multijugador", "Juega con amigos", 0.10f) {
                     backStackViewModel.mainScreen.navigateTo(NormalNavKey.Multiplayer)
                 }
-                HomeTile(R.drawable.ic_checkroom, "Apariencia", "Skins y capas", 0.16f) { toAccount() }
+                HomeTile(R.drawable.ic_checkroom, "Apariencia", "Skins y capas", 0.16f) { openStudio() }
                 HomeTile(R.drawable.ic_notifications, "Novedades", "Noticias de Minecraft", 0.22f) { showNews = true }
             }
             //Aviso exigido por las condiciones adicionales de la licencia
             Text("71x7 Launcher · Versión modificada no oficial", style = MaterialTheme.typography.labelSmall)
         }
         if (showNews) NewsDialog { showNews = false }
+        val studioAccount = account
+        if (showStudio && studioAccount != null) {
+            SkinStudioDialog(
+                account = studioAccount,
+                onManageAccount = {
+                    showStudio = false
+                    toAccount()
+                },
+                onDismissRequest = { showStudio = false }
+            )
+        }
     }
 }
 

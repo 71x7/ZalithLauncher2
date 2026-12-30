@@ -235,6 +235,15 @@ class PetController(
         }
     }
 
+    /** 手动姿态（弧度） */
+    fun setPose(pose: PetPose) {
+        post {
+            PetLibNative.nativeSetPose(
+                ptr, pose.headPitch, pose.abductLeft, pose.abductRight, pose.raiseLeft, pose.raiseRight
+            )
+        }
+    }
+
     /** 整体偏航目标角（弧度） */
     fun setModelYaw(yaw: Float) {
         yawTarget = yaw

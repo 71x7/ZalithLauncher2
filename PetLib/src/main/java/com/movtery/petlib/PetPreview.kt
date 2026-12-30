@@ -60,6 +60,7 @@ fun PetPreview(
     modifier: Modifier = Modifier,
     tapReaction: PetTapReaction = PetTapReaction.Squash,
     dragYaw: Boolean = true,
+    onTextureView: ((TextureView) -> Unit)? = null,
 ) {
     val gestureModifier = Modifier.let {
         if (tapReaction != PetTapReaction.None) it.then(Modifier.pointerInput(controller, tapReaction) {
@@ -101,6 +102,7 @@ fun PetPreview(
             TextureView(context).apply {
                 isOpaque = false
                 textureView = this
+                onTextureView?.invoke(this)
             }
         }
     )

@@ -1650,4 +1650,14 @@
     <string name="fm_path_toggle_view">Cambiar vista</string>
     <string name="account_manager_title">Gestor de cuentas</string>
     <string name="account_manager_description">Elige cómo iniciar sesión y administra las cuentas Java guardadas.</string>
+    <string name="skin_studio_title">%1$s Studio</string>
+    <string name="skin_studio_saved">Imagen guardada</string>
+    <string name="skin_studio_free">Libre</string>
+    <string name="skin_studio_selfie">Selfi</string>
+    <string name="skin_studio_duo">Foto en dúo</string>
+    <string name="skin_studio_turn">Giro</string>
+    <string name="skin_studio_tilt">Inclinación</string>
+    <string name="skin_studio_right_arm">Brazo derecho</string>
+    <string name="skin_studio_left_arm">Brazo izquierdo</string>
+    <string name="skin_studio_change_skin">Cambiar skin</string>
 </resources>

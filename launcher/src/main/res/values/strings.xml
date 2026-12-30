@@ -3268,4 +3268,14 @@
     <string name="fm_path_toggle_view">Change view</string>
     <string name="account_manager_title">Account manager</string>
     <string name="account_manager_description">Choose how to sign in and manage your saved Java accounts.</string>
+    <string name="skin_studio_title">%1$s Studio</string>
+    <string name="skin_studio_saved">Image saved</string>
+    <string name="skin_studio_free">Free</string>
+    <string name="skin_studio_selfie">Selfie</string>
+    <string name="skin_studio_duo">Duo photo</string>
+    <string name="skin_studio_turn">Turn</string>
+    <string name="skin_studio_tilt">Head tilt</string>
+    <string name="skin_studio_right_arm">Right arm</string>
+    <string name="skin_studio_left_arm">Left arm</string>
+    <string name="skin_studio_change_skin">Change skin</string>
 </resources>

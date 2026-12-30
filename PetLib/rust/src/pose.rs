@@ -298,6 +298,8 @@ pub struct Skeleton {
 
     gaze_target: GazeTarget,
     yaw_target: f32,
+    /// 手动姿态（弧度）：头部俯仰、左臂外展、右臂外展、左臂前举、右臂前举
+    pub manual_pose: [f32; 5],
 
     /// 当前基础动画；None 为停止（静止姿态）。
     animation: Option<(AnimationId, f32, bool)>,
@@ -364,6 +366,7 @@ impl Skeleton {
             squash_depth: 5.,
             gaze_target: GazeTarget::None,
             yaw_target: 0.,
+            manual_pose: [0.; 5],
             animation: Some((AnimationId::Idle, 1., true)),
             tracks: vec![Track::looping(Source::Idle)],
             idle_clips: IdleClips::new(),
@@ -798,6 +801,28 @@ impl Skeleton {
                 .slerp(head_target, 1. - (-dt / tau).exp())
                 .normalize();
             self.rotations[self.joints.head.unwrap()] = self.head_slerp;
+        }
+
+        // 手动姿态叠加在动画结果之上。
+        let [head_pitch, abduct_l, abduct_r, raise_l, raise_r] = self.manual_pose;
+        if let Some(head) = self.joints.head {
+            if head_pitch != 0. {
+                self.rotations[head] = self.head_slerp * Quat::from_rotation_x(head_pitch);
+            }
+        }
+        for (node, abduct, raise) in [
+            (self.joints.arms[0], abduct_l, raise_l),
+            (self.joints.arms[1], abduct_r, raise_r),
+        ] {
+            if let Some(node) = node {
+                if abduct != 0. || raise != 0. {
+                    // 外展方向取决于手臂位于身体哪一侧
+                    let side = self.translations[node].x.signum();
+                    self.rotations[node] = Quat::from_rotation_z(side * abduct)
+                        * Quat::from_rotation_x(raise)
+                        * self.rotations[node];
+                }
+            }
         }
 
         // 压扁脉冲。

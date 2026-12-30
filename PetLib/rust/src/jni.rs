@@ -440,6 +440,25 @@ pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativeSetYaw(
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativeSetPose(
+    _env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    head_pitch: jfloat,
+    abduct_left: jfloat,
+    abduct_right: jfloat,
+    raise_left: jfloat,
+    raise_right: jfloat,
+) {
+    guard(|| {
+        // SAFETY: 句柄由宿主渲染线程独占使用。
+        if let Some(model) = unsafe { model_from(ptr) } {
+            model.set_manual_pose([head_pitch, abduct_left, abduct_right, raise_left, raise_right]);
+        }
+    })
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_movtery_petlib_PetLibNative_nativeGetYaw(
     _env: JNIEnv,
     _class: JClass,
