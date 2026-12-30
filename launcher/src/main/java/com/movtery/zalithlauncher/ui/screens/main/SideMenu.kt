@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.AccountsManager
-import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import kotlinx.coroutines.Dispatchers
@@ -43,14 +42,13 @@ import kotlinx.coroutines.withContext
 internal fun TopNav(
     mainScreenKey: Any?,
     onHome: () -> Unit,
+    onInstances: () -> Unit,
     onWorkspace: () -> Unit,
     onControls: () -> Unit,
     onSocial: () -> Unit,
     onFiles: () -> Unit,
     onSettings: () -> Unit,
     onAccount: () -> Unit,
-    onCreateInstance: () -> Unit,
-    onEditInstance: (Version) -> Unit,
     taskButton: @Composable () -> Unit
 ) {
     var panel by remember { mutableIntStateOf(0) }
@@ -84,18 +82,22 @@ internal fun TopNav(
         ) {
             SideButton(R.drawable.ic_home_filled, "Inicio",
                 mainScreenKey == null || mainScreenKey is NormalNavKey.LauncherMain, onClick = onHome)
-            SideButton(R.drawable.ic_assignment_filled, "Instancias", panel == 1,
-                alwaysClickable = true) { panel = 1 }
+            SideButton(R.drawable.ic_assignment_filled, "Instancias",
+                mainScreenKey is NormalNavKey.Instances, onClick = onInstances)
             SideButton(R.drawable.ic_add_box_outlined, "Workspace",
-                mainScreenKey is NestedNavKey.Download, onClick = onWorkspace)
-            SideButton(R.drawable.ic_videogame_asset_outlined, "Controles", false, onClick = onControls)
+                mainScreenKey is NormalNavKey.Workspace || mainScreenKey is NestedNavKey.Download, onClick = onWorkspace)
+            SideButton(R.drawable.ic_videogame_asset_outlined, "Controles",
+                mainScreenKey is NormalNavKey.Controls, onClick = onControls)
             SideButton(R.drawable.ic_group_filled, "Social",
                 mainScreenKey is NormalNavKey.Multiplayer, onClick = onSocial)
         }
         MusicButton()
         taskButton()
         TopDivider()
-        IconNavButton(R.drawable.ic_notifications, "Notificaciones", panel == 3) { panel = 3 }
+        Box {
+            IconNavButton(R.drawable.ic_notifications, "Notificaciones", panel == 3) { panel = 3 }
+            if (panel == 3) NotificationsPanel { panel = 0 }
+        }
         IconNavButton(R.drawable.ic_settings_filled, "Ajustes",
             mainScreenKey is NestedNavKey.Settings, onSettings)
         TopDivider()
@@ -112,11 +114,7 @@ internal fun TopNav(
             }
         }
     }
-    when (panel) {
-        1 -> InstancesDialog(onClose = { panel = 0 }, onCreate = onCreateInstance, onEdit = onEditInstance)
-        2 -> FavoritesDialog { panel = 0 }
-        3 -> NewsDialog { panel = 0 }
-    }
+    if (panel == 2) FavoritesDialog { panel = 0 }
 }
 
 @Composable

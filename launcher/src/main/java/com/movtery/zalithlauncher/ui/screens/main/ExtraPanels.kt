@@ -20,7 +20,7 @@ import java.net.URL
 
 private const val NEWS_URL = "https://launchercontent.mojang.com/v2/javaPatchNotes.json"
 
-private fun loadNews(): List<Pair<String, String>> {
+internal fun loadNews(): List<Pair<String, String>> {
     val connection = URL(NEWS_URL).openConnection().apply {
         connectTimeout = 10_000
         readTimeout = 10_000

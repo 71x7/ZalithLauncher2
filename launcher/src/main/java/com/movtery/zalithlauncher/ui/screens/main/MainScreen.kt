@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import com.movtery.zalithlauncher.ui.screens.maquetas.ControlsScreen
+import com.movtery.zalithlauncher.ui.screens.maquetas.WorkspaceFolder
+import com.movtery.zalithlauncher.ui.screens.maquetas.WorkspaceScreen
+import com.movtery.zalithlauncher.ui.screens.maquetas.InstancesScreen
 import androidx.compose.ui.draw.rotate
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
@@ -185,12 +189,22 @@ fun MainScreen(
             TopNav(
                 mainScreenKey = mainScreenKey,
                 onHome = toMainScreen,
-                onWorkspace = { screenBackStackModel.navigateToDownload() },
-                onControls = {
-                    screenBackStackModel.settingsScreen.backStack.navigateOnce(NormalNavKey.Settings.ControlManager)
+                onInstances = {
                     screenBackStackModel.mainScreen.removeAndNavigateTo(
                         removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = screenBackStackModel.settingsScreen
+                        screenKey = NormalNavKey.Instances
+                    )
+                },
+                onWorkspace = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Workspace
+                    )
+                },
+                onControls = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Controls
                     )
                 },
                 onSocial = {
@@ -214,13 +228,6 @@ fun MainScreen(
                 },
                 onAccount = {
                     screenBackStackModel.mainScreen.navigateTo(NormalNavKey.AccountManager(FirstLoginMenu.NONE))
-                },
-                onCreateInstance = { screenBackStackModel.navigateToDownload() },
-                onEditInstance = { version ->
-                    screenBackStackModel.mainScreen.navigateTo(
-                        screenKey = NestedNavKey.VersionSettings(version),
-                        useClassEquality = true
-                    )
                 },
                 taskButton = {
                     if (!isTaskMenuExpanded && !taskRunning) {
@@ -431,6 +438,46 @@ private fun NavigationUI(
                         addonInfoScreenKey = key.currentKey,
                         eventViewModel = eventViewModel,
                         submitError = submitError,
+                    )
+                }
+                entry<NormalNavKey.Instances> {
+                    InstancesScreen(
+                        onPlay = { eventViewModel.sendEvent(EventViewModel.Event.Launch.Game(it)) },
+                        onEdit = navigateToVersions,
+                        onFolder = {
+                            eventViewModel.sendEvent(
+                                EventViewModel.Event.OpenFileManager(rootPath = it.getGameDir().absolutePath)
+                            )
+                        },
+                        onCreate = { screenBackStackModel.navigateToDownload() }
+                    )
+                }
+                entry<NormalNavKey.Workspace> {
+                    WorkspaceScreen(
+                        onExplore = { folder ->
+                            screenBackStackModel.navigateToDownload(
+                                when (folder) {
+                                    WorkspaceFolder.MODS -> screenBackStackModel.downloadModScreen
+                                    WorkspaceFolder.PACKS -> screenBackStackModel.downloadResourcePackScreen
+                                    WorkspaceFolder.SHADERS -> screenBackStackModel.downloadShadersScreen
+                                    WorkspaceFolder.CONFIGS -> screenBackStackModel.downloadModScreen
+                                }
+                            )
+                        },
+                        onOpenFolder = {
+                            eventViewModel.sendEvent(EventViewModel.Event.OpenFileManager(rootPath = it))
+                        }
+                    )
+                }
+                entry<NormalNavKey.Controls> {
+                    ControlsScreen(
+                        onControlManager = {
+                            screenBackStackModel.settingsScreen.backStack.navigateOnce(NormalNavKey.Settings.ControlManager)
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = screenBackStackModel.settingsScreen
+                            )
+                        }
                     )
                 }
                 entry<NormalNavKey.Multiplayer> {

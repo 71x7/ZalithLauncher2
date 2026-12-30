@@ -37,6 +37,11 @@ sealed interface NormalNavKey : TitledNavKey {
 
     /** 启动器主页屏幕 */
     @Serializable data object LauncherMain : NormalNavKey
+    /** Instancias, Workspace y Controles (diseño 71x7) */
+    @Serializable data object Instances : NormalNavKey
+    @Serializable data object Workspace : NormalNavKey
+    @Serializable data object Controls : NormalNavKey
+
     /** 账号管理屏幕 */
     @Serializable data class AccountManager(
         val loginMenu: FirstLoginMenu = FirstLoginMenu.NONE

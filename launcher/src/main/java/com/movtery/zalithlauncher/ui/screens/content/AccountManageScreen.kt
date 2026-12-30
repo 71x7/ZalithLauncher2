@@ -18,9 +18,22 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.screens.maquetas.Line
+import com.movtery.zalithlauncher.ui.screens.maquetas.PanelShape
+import com.movtery.zalithlauncher.ui.screens.maquetas.SideRow
+import com.movtery.zalithlauncher.ui.screens.maquetas.PanelBox
+import com.movtery.zalithlauncher.game.account.isLocalAccount
+import androidx.compose.ui.res.painterResource
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Button
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +88,6 @@ import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedDirection
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.MarqueeText
-import com.movtery.zalithlauncher.ui.components.PetModelView
 import com.movtery.zalithlauncher.ui.components.ScalingLabel
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.SimpleEditDialog
@@ -223,41 +235,61 @@ private fun AccountManageContent(
     operationUiState: AccountManageViewModel.OperationUiState,
     actions: AccountActions,
 ) {
-    Row(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        ActionsLayout(
-            isVisible = isVisible,
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(all = 12.dp)
-                .weight(4f),
-            currentAccount = profileUiState.currentAccount,
-            actions = actions
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
-                .weight(6f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            LoginHeader(actions = actions)
-
-            AccountsLayout(
-            isVisible = isVisible,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            accounts = profileUiState.accounts,
-            currentAccount = profileUiState.currentAccount,
-            accountOperation = operationUiState.accountOp,
-            accountSkinOperation = operationUiState.accountSkinOp,
-            accountSkinDialogState = operationUiState.accountSkinDialogState,
-            accountCapes = profileUiState.accountCapeOpMap,
-            actions = actions
-        )
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val shown = profileUiState.accounts.filter {
+        when (tab) {
+            1 -> it.isMicrosoftAccount()
+            2 -> it.isLocalAccount()
+            else -> true
+        }
+    }
+    Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
+        PanelBox(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
+            Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_group_filled), null)
+                Text(
+                    text = stringResource(R.string.account_manager_title),
+                    modifier = Modifier.weight(1f).padding(start = 12.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                IconButton(onClick = actions.backToMainScreen) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close))
+                }
+            }
+            HorizontalDivider(color = Line)
+            Row(Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.width(170.dp).fillMaxHeight().padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        SideRow(R.drawable.ic_group_filled, "Cuentas", selected = tab == 0) { tab = 0 }
+                        SideRow(R.drawable.ic_dashboard_filled, "Microsoft", selected = tab == 1) { tab = 1 }
+                        SideRow(R.drawable.ic_home_filled, "Invitado", selected = tab == 2) { tab = 2 }
+                    }
+                    OutlinedButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = PanelShape,
+                        onClick = {
+                            actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+                        }
+                    ) {
+                        MarqueeText(text = "+ " + stringResource(R.string.account_add_new_account))
+                    }
+                }
+                AccountsLayout(
+                    isVisible = isVisible,
+                    modifier = Modifier.weight(1f).fillMaxHeight().padding(8.dp),
+                    accounts = shown,
+                    currentAccount = profileUiState.currentAccount,
+                    accountOperation = operationUiState.accountOp,
+                    accountSkinOperation = operationUiState.accountSkinOp,
+                    accountSkinDialogState = operationUiState.accountSkinDialogState,
+                    accountCapes = profileUiState.accountCapeOpMap,
+                    actions = actions
+                )
+            }
         }
     }
 
@@ -266,106 +298,6 @@ private fun AccountManageContent(
     LocalLoginOperation(loginUiState.localOp, actions)
     OtherLoginOperation(loginUiState.otherOp, actions)
     ServerTypeOperation(operationUiState.serverOp, actions)
-}
-
-/**
- * 左侧登录方式菜单组件
- */
-@Composable
-private fun ActionsLayout(
-    isVisible: Boolean,
-    modifier: Modifier = Modifier,
-    currentAccount: Account?,
-    actions: AccountActions
-) {
-    val ctx = rememberAnimatedContext(isVisible = isVisible)
-
-    Column(
-        modifier = modifier
-            .animated(ctx, from = AnimatedDirection.Left)
-            .fillMaxHeight()
-    ) {
-        //玩家模型预览
-        val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
-        val armModel = currentAccount?.skinModelType?.toArmModel()
-        val skinStamp = currentAccount?.getSkinFile()?.lastModified()
-        val capeStamp = currentAccount?.getCapeFile()?.lastModified()
-        val skinBytes by produceState<ByteArray?>(
-            null, currentAccount, refreshWardrobe, skinStamp, armModel
-        ) {
-            value = withContext(Dispatchers.IO) {
-                currentAccount?.getSkinFile()?.takeIf { it.exists() }
-                    ?.inputStream()?.use { it.readBytes() }
-            }
-        }
-        val capeBytes by produceState<ByteArray?>(null, currentAccount, refreshWardrobe, capeStamp) {
-            value = withContext(Dispatchers.IO) {
-                currentAccount?.getCapeFile()?.takeIf { it.exists() }
-                    ?.inputStream()?.use { it.readBytes() }
-            }
-        }
-        PetModelView(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            skin = skinBytes,
-            cape = capeBytes,
-            arm = armModel,
-            yaw = Math.toRadians(35.0).toFloat()
-        )
-    }
-}
-
-/**
- * 账号管理标题与登录方式按钮
- */
-@Composable
-private fun LoginHeader(actions: AccountActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = stringResource(R.string.account_manager_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = stringResource(R.string.account_manager_description),
-            style = MaterialTheme.typography.bodySmall
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                modifier = Modifier.weight(1f),
-                shape = MaterialTheme.shapes.medium,
-                onClick = {
-                    if (!isMicrosoftLogging()) {
-                        actions.onIntent(
-                            AccountManageIntent.UpdateMicrosoftLoginOp(MicrosoftLoginOperation.Tip)
-                        )
-                    }
-                }
-            ) {
-                MarqueeText(text = stringResource(R.string.account_type_microsoft))
-            }
-            OutlinedButton(
-                modifier = Modifier.weight(1f),
-                shape = MaterialTheme.shapes.medium,
-                onClick = {
-                    actions.onIntent(AccountManageIntent.UpdateLocalLoginOp(LocalLoginOperation.Edit))
-                }
-            ) {
-                MarqueeText(text = stringResource(R.string.account_type_local))
-            }
-            //认证服务器等其他登录方式
-            OutlinedButton(
-                modifier = Modifier.weight(1f),
-                shape = MaterialTheme.shapes.medium,
-                onClick = {
-                    actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
-                }
-            ) {
-                MarqueeText(text = stringResource(R.string.account_add_new_account))
-            }
-        }
-    }
 }
 
 @Composable
