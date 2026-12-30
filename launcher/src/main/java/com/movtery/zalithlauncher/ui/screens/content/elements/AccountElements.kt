@@ -362,6 +362,13 @@ fun AccountItem(
                     style = MaterialTheme.typography.labelMedium
                 )
             }
+            if (selected) {
+                Text(
+                    text = "♛ En uso",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                )
+            }
             Row {
                 //刷新
                 IconButton(

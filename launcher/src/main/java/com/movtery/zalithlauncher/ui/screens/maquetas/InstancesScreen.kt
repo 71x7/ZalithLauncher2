@@ -1,6 +1,8 @@
 // Modificado por 71x7 (2026). GPL-3.0
 package com.movtery.zalithlauncher.ui.screens.maquetas
 
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +55,29 @@ internal fun InstancesScreen(
     var byName by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Version?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var copying by remember { mutableStateOf(false) }
+    val copy: (Version) -> Unit = { source ->
+        if (!copying) {
+            copying = true
+            val base = source.getVersionName() + " copia"
+            var name = base
+            var number = 2
+            while (versions.any { it.getVersionName().equals(name, ignoreCase = true) } ||
+                File(source.getVersionsFolder(), name).exists()) {
+                name = "$base ${number++}"
+            }
+            Toast.makeText(context, "Duplicando instancia…", Toast.LENGTH_SHORT).show()
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching { VersionsManager.copyVersion(source, name, true) }
+                }
+                copying = false
+                val text = result.fold({ "Creada: $name" }, { "No se pudo duplicar: ${it.message}" })
+                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     val played by produceState(emptyMap<String, Long>(), versions) {
         value = withContext(Dispatchers.IO) {
@@ -99,6 +124,7 @@ internal fun InstancesScreen(
                         onPlay = { VersionsManager.saveVersion(item); onPlay(item) },
                         onEdit = { onEdit(item) },
                         onFolder = { onFolder(item) },
+                        onCopy = { copy(item) },
                         onDelete = { toDelete = item })
                 }
             }
@@ -128,6 +154,7 @@ private fun InstanceTile(
     onPlay: () -> Unit,
     onEdit: () -> Unit,
     onFolder: () -> Unit,
+    onCopy: () -> Unit,
     onDelete: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -158,10 +185,11 @@ private fun InstanceTile(
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onEdit) { Icon(painterResource(R.drawable.ic_edit_outlined), "Editar") }
-            IconButton(onClick = onFolder) { Icon(painterResource(R.drawable.ic_folder_outlined), "Carpeta") }
+            IconButton(onClick = onCopy) { Icon(painterResource(R.drawable.ic_copy_all_outlined), "Duplicar") }
             Box {
                 IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_more_vert), "Más") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Abrir carpeta") }, onClick = { menu = false; onFolder() })
                     DropdownMenuItem(text = { Text("Eliminar") }, onClick = { menu = false; onDelete() })
                 }
             }
