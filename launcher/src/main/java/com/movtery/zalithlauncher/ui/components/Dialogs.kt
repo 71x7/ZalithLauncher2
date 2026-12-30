@@ -86,7 +86,8 @@ fun rememberDialogMaxHeight(): Dp {
     val availableHeightPx = minOf(windowInfo.containerSize.height, configurationHeightPx)
     var maxHeightPx by remember(windowInfo, configuration) { mutableIntStateOf(availableHeightPx) }
     maxHeightPx = maxOf(maxHeightPx, availableHeightPx)
-    return with(density) { maxHeightPx.toDp() }
+    //Deja un margen arriba y abajo para que los diálogos no toquen los bordes de la pantalla
+    return with(density) { (maxHeightPx * 0.92f).toDp() }
 }
 
 /**
