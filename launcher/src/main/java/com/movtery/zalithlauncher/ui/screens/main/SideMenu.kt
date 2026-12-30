@@ -1,6 +1,10 @@
 // Modificado por 71x7 (2026). GPL-3.0
 package com.movtery.zalithlauncher.ui.screens.main
 
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.shape.CircleShape
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -56,19 +60,25 @@ internal fun TopNav(
             account?.getSkinFile()?.takeIf { it.exists() }?.readBytes()
         }
     }
+    var menu by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.92f))
+            .background(Color.Black.copy(alpha = 0.88f))
             .padding(horizontal = 14.dp)
             .height(52.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("71x7", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+        Image(painterResource(R.drawable.logo_71x7), contentDescription = null, modifier = Modifier.size(28.dp, 32.dp))
+        TopDivider()
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("71x7", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+            Text("LAUNCHER", style = MaterialTheme.typography.labelSmall)
+        }
+        TopDivider()
         Row(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 14.dp)
                 .horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -82,35 +92,24 @@ internal fun TopNav(
             SideButton(R.drawable.ic_group_filled, "Social",
                 mainScreenKey is NormalNavKey.Multiplayer, onClick = onSocial)
         }
-        //Accesos antiguos, de momento solo con icono hasta que pasen al Workspace
-        IconNavButton(R.drawable.ic_folder_filled, "Archivos", false, onFiles)
-        IconNavButton(R.drawable.ic_star_filled, "Favoritos", false) { panel = 2 }
         MusicButton()
         taskButton()
-        IconNavButton(R.drawable.ic_notifications, "Novedades", panel == 3) { panel = 3 }
+        TopDivider()
+        IconNavButton(R.drawable.ic_notifications, "Notificaciones", panel == 3) { panel = 3 }
         IconNavButton(R.drawable.ic_settings_filled, "Ajustes",
             mainScreenKey is NestedNavKey.Settings, onSettings)
-        Box(
-            Modifier.padding(horizontal = 10.dp).width(1.dp).height(28.dp)
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f))
-        )
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .clickable(onClick = onAccount)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SkinHead(skin, account?.username, Modifier.size(30.dp))
-            Text(
-                account?.username ?: "Iniciar sesión",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 110.dp)
-            )
+        TopDivider()
+        SkinHead(skin, account?.username, Modifier.size(32.dp).clip(CircleShape).clickable(onClick = onAccount))
+        Box {
+            IconButton(onClick = { menu = true }) {
+                Icon(painterResource(R.drawable.ic_keyboard_arrow_down), contentDescription = "Más")
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text(account?.username ?: "Iniciar sesión") },
+                    onClick = { menu = false; onAccount() })
+                DropdownMenuItem(text = { Text("Archivos") }, onClick = { menu = false; onFiles() })
+                DropdownMenuItem(text = { Text("Favoritos") }, onClick = { menu = false; panel = 2 })
+            }
         }
     }
     when (panel) {
@@ -118,6 +117,14 @@ internal fun TopNav(
         2 -> FavoritesDialog { panel = 0 }
         3 -> NewsDialog { panel = 0 }
     }
+}
+
+@Composable
+private fun TopDivider() {
+    Box(
+        Modifier.padding(horizontal = 10.dp).width(1.dp).height(28.dp)
+            .background(Color.White.copy(alpha = 0.25f))
+    )
 }
 
 /** Cabeza de la skin (8x8 en la capa base) ampliada sin suavizar. */

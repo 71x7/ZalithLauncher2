@@ -19,6 +19,9 @@
 // Modificado por 71x7 (2026). GPL-3.0
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.layout.ContentScale
 import com.movtery.zalithlauncher.ui.screens.content.elements.SkinStudioDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -32,23 +35,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.movtery.petlib.PetAnimation
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.account.AccountsManager
-import com.movtery.zalithlauncher.game.account.wardrobe.toArmModel
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.ui.base.BaseScreen
-import com.movtery.zalithlauncher.ui.components.PetModelView
 import com.movtery.zalithlauncher.ui.guide.GuideKeys
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
@@ -96,11 +94,6 @@ fun LauncherScreen(
                 version?.getLatestLog()?.takeIf { it.exists() }?.lastModified()
             }
         }
-        val skin by produceState<ByteArray?>(null, account) {
-            value = withContext(Dispatchers.IO) {
-                account?.getSkinFile()?.takeIf { it.exists() }?.readBytes()
-            }
-        }
         val toAccount = {
             backStackViewModel.mainScreen.navigateTo(NormalNavKey.AccountManager(FirstLoginMenu.NONE))
         }
@@ -109,136 +102,116 @@ fun LauncherScreen(
         }
         val toDownload = { backStackViewModel.navigateToDownload() }
 
+        val line = Color.White.copy(alpha = 0.3f)
+        val card = Color.Black.copy(alpha = 0.7f)
+        val shape = RoundedCornerShape(12.dp)
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 28.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 28.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                Column(
-                    modifier = Modifier.fillMaxHeight().fillMaxWidth(0.6f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .width(270.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    onClick = { version?.let(navigateToVersions) ?: toDownload() },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = shape,
+                    color = card,
+                    contentColor = Color.White
                 ) {
-                    lastPlayed?.let {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp))
                             Text(
-                                SimpleDateFormat("d MMM yyyy", Locale("es")).format(Date(it)),
-                                style = MaterialTheme.typography.titleMedium
+                                lastPlayed?.let { SimpleDateFormat("d MMM yyyy", Locale("es")).format(Date(it)) } ?: "Sin partidas",
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
-                    }
-                    Text(
-                        text = version?.getVersionName() ?: "Sin instancias",
-                        style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Black,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    version?.let { current ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Image(painterResource(R.drawable.img_minecraft), null, Modifier.size(24.dp))
+                            Image(painterResource(R.drawable.img_minecraft), null, Modifier.size(20.dp))
                             Text(
-                                "${current.summaryText()}  ·  $mods Mods",
-                                style = MaterialTheme.typography.titleMedium,
+                                version?.let { "${it.summaryText()}  •  $mods Mods" } ?: "Sin instancias",
+                                style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        //Botón dividido: jugar + selector de instancia
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
+                }
+                //Botón dividido: jugar + selector de instancia
+                Surface(shape = shape, color = Color(0xFFE6E6E6), contentColor = Color.Black) {
+                    Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clickable { if (version == null) toDownload() else onLaunchGame(null) },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally)
                         ) {
-                            Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Row(
-                                    modifier = Modifier
-                                        .clickable { if (version == null) toDownload() else onLaunchGame(null) }
-                                        .fillMaxHeight()
-                                        .padding(horizontal = 24.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Icon(painterResource(R.drawable.ic_play_arrow_filled), null, Modifier.size(28.dp))
-                                    Text("Jugar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                }
-                                Box(Modifier.width(1.dp).height(28.dp).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f)))
-                                Box {
-                                    Box(
-                                        modifier = Modifier
-                                            .clickable { if (versions.isEmpty()) toDownload() else showVersions = true }
-                                            .fillMaxHeight()
-                                            .padding(horizontal = 14.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(painterResource(R.drawable.ic_keyboard_arrow_down), "Elegir instancia")
-                                    }
-                                    DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
-                                        versions.forEach { item ->
-                                            DropdownMenuItem(
-                                                text = { Text(item.getVersionName()) },
-                                                onClick = {
-                                                    VersionsManager.saveVersion(item)
-                                                    showVersions = false
-                                                }
-                                            )
+                            Icon(painterResource(R.drawable.ic_play_arrow_filled), null, Modifier.size(32.dp))
+                            Text("Jugar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        }
+                        Box(Modifier.width(1.dp).height(28.dp).background(Color.Black.copy(alpha = 0.4f)))
+                        Box {
+                            Box(
+                                modifier = Modifier
+                                    .clickable { if (versions.isEmpty()) toDownload() else showVersions = true }
+                                    .fillMaxHeight()
+                                    .padding(horizontal = 18.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(painterResource(R.drawable.ic_keyboard_arrow_down), "Elegir instancia")
+                            }
+                            DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
+                                versions.forEach { item ->
+                                    DropdownMenuItem(
+                                        text = { Text(item.getVersionName()) },
+                                        onClick = {
+                                            VersionsManager.saveVersion(item)
+                                            showVersions = false
                                         }
-                                    }
+                                    )
                                 }
                             }
                         }
-                        OutlinedButton(
-                            modifier = Modifier.height(56.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)),
-                            onClick = toDownload
-                        ) {
-                            Icon(painterResource(R.drawable.ic_download), null, Modifier.size(22.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Versiones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    version?.let { current ->
-                        TextButton(onClick = { navigateToVersions(current) }) {
-                            Icon(painterResource(R.drawable.ic_settings_filled), null, Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Ajustes de la instancia")
-                        }
                     }
                 }
-                //Personaje grande a la derecha y lápiz para cambiarlo
-                PetModelView(
-                    modifier = Modifier.align(Alignment.CenterEnd).width(300.dp).fillMaxHeight(),
-                    skin = skin,
-                    arm = account?.skinModelType?.toArmModel(),
-                    yaw = -0.5f,
-                    animation = PetAnimation.Idle
-                )
                 Surface(
-                    onClick = openStudio,
-                    modifier = Modifier.align(Alignment.BottomEnd).size(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                    onClick = toDownload,
+                    modifier = Modifier.fillMaxWidth().height(46.dp),
+                    shape = shape,
+                    color = card,
+                    contentColor = Color.White,
+                    border = BorderStroke(1.dp, line)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.ic_edit_outlined), contentDescription = "Cambiar apariencia")
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally)
+                    ) {
+                        Icon(painterResource(R.drawable.ic_download), null, Modifier.size(24.dp))
+                        Text("Versiones", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
+                }
+                TextButton(onClick = { if (version == null) toDownload() else onLaunchGame(null) }) {
+                    Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp), tint = Color.White)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Recordar última partida", color = Color.White)
                 }
             }
             Row(
-                modifier = Modifier.fillMaxWidth().height(96.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier.fillMaxWidth().height(100.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                HomeTile(R.drawable.ic_group_filled, "Multijugador", "Juega con amigos", 0.10f) {
-                    backStackViewModel.mainScreen.navigateTo(NormalNavKey.Multiplayer)
-                }
-                HomeTile(R.drawable.ic_checkroom, "Apariencia", "Skins y capas", 0.16f) { openStudio() }
-                HomeTile(R.drawable.ic_notifications, "Novedades", "Noticias de Minecraft", 0.22f) { showNews = true }
+                HomeTile(R.drawable.ic_star_filled, R.drawable.tile_news, "Novedades", "Descubre las últimas actualizaciones") { showNews = true }
+                HomeTile(R.drawable.ic_checkroom, R.drawable.tile_style, "Apariencia", "Personaliza tu perfil") { openStudio() }
+                HomeTile(R.drawable.ic_extension_outlined, R.drawable.tile_addons, "Complementos", "Mejora tu experiencia") { toDownload() }
             }
             //Aviso exigido por las condiciones adicionales de la licencia
             Text("71x7 Launcher · Versión modificada no oficial", style = MaterialTheme.typography.labelSmall)
@@ -259,32 +232,35 @@ fun LauncherScreen(
 }
 
 @Composable
-private fun RowScope.HomeTile(icon: Int, title: String, subtitle: String, shade: Float, onClick: () -> Unit) {
-    val line = MaterialTheme.colorScheme.onSurface
+private fun RowScope.HomeTile(icon: Int, art: Int, title: String, subtitle: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.weight(1f).fillMaxHeight(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, line.copy(alpha = 0.3f))
+        color = Color(0xE6141414),
+        contentColor = Color.White,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
     ) {
-        Box(
-            Modifier.background(Brush.horizontalGradient(listOf(Color.Transparent, line.copy(alpha = shade))))
-        ) {
-            Icon(
-                painterResource(icon), null,
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 18.dp).size(56.dp).alpha(0.25f)
+        Box {
+            Image(
+                painterResource(art), null,
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.4f),
+                contentScale = ContentScale.Crop
             )
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 28.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
-                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             }
+            Icon(
+                painterResource(R.drawable.ic_keyboard_arrow_right), null,
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
+            )
         }
     }
 }
