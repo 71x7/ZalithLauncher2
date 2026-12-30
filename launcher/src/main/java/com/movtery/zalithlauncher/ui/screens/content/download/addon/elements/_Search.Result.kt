@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import com.movtery.zalithlauncher.ui.screens.main.translated
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -40,10 +45,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -154,7 +155,7 @@ fun ResultListLayout(
             is SearchAddonState.Success -> {
                 val page = searchState.page
 
-                val listState = rememberLazyListState()
+                val listState = rememberLazyGridState()
                 val maxCollapsePx = with(LocalDensity.current) { controllerHeight.toPx() }
 
                 //计算缩放比例，滑动偏移限制在0 ~ maxCollapsePx之间
@@ -378,7 +379,7 @@ private fun PageController(
 @Composable
 private fun ResultList(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
+    state: LazyGridState = rememberLazyGridState(),
     contentPadding: PaddingValues = PaddingValues(),
     classes: PlatformClasses,
     data: List<Pair<PlatformSearchData, AddonProjectInfo?>>,
@@ -387,10 +388,12 @@ private fun ResultList(
     onQuickDownload: ((PlatformSearchData) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    LazyColumn(
+    LazyVerticalGrid(
         modifier = modifier,
         state = state,
-        contentPadding = contentPadding
+        columns = GridCells.Adaptive(minSize = 340.dp),
+        contentPadding = contentPadding,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(data) { (item, mcmod) ->
             val platform = remember(item) { item.platform() }

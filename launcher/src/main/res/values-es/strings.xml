@@ -853,7 +853,7 @@
     <string name="control_manage_info_empty">No se muestra información</string>
     <string name="control_manage_info_unsupport">Este archivo no es compatible</string>
     <string name="control_manage_info_description_empty">Sin descripción</string>
-    <string name="control_editor_menu_title">Menú del editor</string>
+    <string name="control_editor_menu_title">Editor de controles</string>
     <string name="control_editor_menu_new_widget_button">Añadir botón</string>
     <string name="control_editor_menu_new_widget_text">Añadir cuadro de texto</string>
     <string name="control_editor_menu_no_layers_title">No hay capas de control</string>

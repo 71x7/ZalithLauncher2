@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -268,7 +269,14 @@ private fun WorkspaceHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+        Column {
+            Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+            Text(
+                "Explora, instala y administra tus ${title.lowercase()}",
+                style = MaterialTheme.typography.bodySmall,
+                color = line.copy(alpha = 0.65f)
+            )
+        }
         if (showToggle) {
             Row(
                 modifier = Modifier
@@ -442,6 +450,24 @@ private fun WorkspaceSidebar(
         }
         SidebarItem(R.drawable.ic_favorite_outlined, "Favoritos", currentKey === backScreenViewModel.downloadFavoritesScreen) {
             backStack.navigateOnce(backScreenViewModel.downloadFavoritesScreen)
+        }
+        if (version != null) {
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.dp, line.copy(alpha = 0.3f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(line))
+                    Text("Listo para jugar", style = MaterialTheme.typography.titleSmall)
+                }
+            }
         }
     }
 

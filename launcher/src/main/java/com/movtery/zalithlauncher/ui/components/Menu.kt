@@ -329,7 +329,7 @@ fun MenuTextButton(
         contentColor = contentColor,
         enabled = enabled,
         onClick = onClick,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically
     ) {
         MarqueeText(

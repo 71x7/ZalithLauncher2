@@ -196,10 +196,17 @@ fun EditorMenu(
         closeScreen = closeScreen,
         leftMenuTitle = {
             Text(
-                modifier = Modifier.padding(all = 8.dp),
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp),
                 text = stringResource(R.string.control_editor_menu_title),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Black
             )
+            IconButton(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                onClick = closeScreen
+            ) {
+                Icon(painterResource(R.drawable.ic_close), contentDescription = null)
+            }
         },
         leftMenuContent = {
             EditorMenuContent(
@@ -307,6 +314,15 @@ private fun EditorMenuContent(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        item(key = "section_actions") {
+            Text(
+                text = "Acciones del editor",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+            )
+        }
+
         //添加按钮
         item(key = "add_button") {
             MenuTextButton(
@@ -358,8 +374,13 @@ private fun EditorMenuContent(
             )
         }
 
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
+        item(key = "section_styles") {
+            Text(
+                text = "Apariencia",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+            )
         }
 
         //控件外观列表
