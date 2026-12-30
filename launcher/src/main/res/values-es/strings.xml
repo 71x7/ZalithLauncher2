@@ -1648,4 +1648,6 @@
     <string name="fm_path_back">Atrás</string>
     <string name="fm_path_root">Carpeta raíz</string>
     <string name="fm_path_toggle_view">Cambiar vista</string>
+    <string name="account_manager_title">Gestor de cuentas</string>
+    <string name="account_manager_description">Elige cómo iniciar sesión y administra las cuentas Java guardadas.</string>
 </resources>

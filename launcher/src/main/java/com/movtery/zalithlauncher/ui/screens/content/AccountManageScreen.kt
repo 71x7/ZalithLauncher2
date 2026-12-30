@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,7 +76,6 @@ import com.movtery.zalithlauncher.ui.components.AnimatedDirection
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.PetModelView
-import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.components.ScalingLabel
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.SimpleEditDialog
@@ -229,17 +231,25 @@ private fun AccountManageContent(
             modifier = Modifier
                 .fillMaxHeight()
                 .padding(all = 12.dp)
-                .weight(3f),
+                .weight(4f),
             currentAccount = profileUiState.currentAccount,
             actions = actions
         )
 
-        AccountsLayout(
-            isVisible = isVisible,
+        Column(
             modifier = Modifier
                 .fillMaxHeight()
                 .padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
-                .weight(7f),
+                .weight(6f),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            LoginHeader(actions = actions)
+
+            AccountsLayout(
+            isVisible = isVisible,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
             accounts = profileUiState.accounts,
             currentAccount = profileUiState.currentAccount,
             accountOperation = operationUiState.accountOp,
@@ -248,6 +258,7 @@ private fun AccountManageContent(
             accountCapes = profileUiState.accountCapeOpMap,
             actions = actions
         )
+        }
     }
 
     LoginMenuOperation(loginUiState.menuOp, actions, profileUiState.authServers)
@@ -302,16 +313,57 @@ private fun ActionsLayout(
             arm = armModel,
             yaw = Math.toRadians(35.0).toFloat()
         )
+    }
+}
 
-        //添加账号
-        ScalingActionButton(
-            modifier = Modifier
-                .fillMaxWidth(),
-            onClick = {
-                actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+/**
+ * 账号管理标题与登录方式按钮
+ */
+@Composable
+private fun LoginHeader(actions: AccountActions) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = stringResource(R.string.account_manager_title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = stringResource(R.string.account_manager_description),
+            style = MaterialTheme.typography.bodySmall
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium,
+                onClick = {
+                    if (!isMicrosoftLogging()) {
+                        actions.onIntent(
+                            AccountManageIntent.UpdateMicrosoftLoginOp(MicrosoftLoginOperation.Tip)
+                        )
+                    }
+                }
+            ) {
+                MarqueeText(text = stringResource(R.string.account_type_microsoft))
             }
-        ) {
-            MarqueeText(text = stringResource(R.string.account_add_new_account))
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium,
+                onClick = {
+                    actions.onIntent(AccountManageIntent.UpdateLocalLoginOp(LocalLoginOperation.Edit))
+                }
+            ) {
+                MarqueeText(text = stringResource(R.string.account_type_local))
+            }
+            //认证服务器等其他登录方式
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.medium,
+                onClick = {
+                    actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+                }
+            ) {
+                MarqueeText(text = stringResource(R.string.account_add_new_account))
+            }
         }
     }
 }

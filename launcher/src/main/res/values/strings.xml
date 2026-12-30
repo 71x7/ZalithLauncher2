@@ -3266,4 +3266,6 @@
     <string name="fm_path_back">Back</string>
     <string name="fm_path_root">Root folder</string>
     <string name="fm_path_toggle_view">Change view</string>
+    <string name="account_manager_title">Account manager</string>
+    <string name="account_manager_description">Choose how to sign in and manage your saved Java accounts.</string>
 </resources>

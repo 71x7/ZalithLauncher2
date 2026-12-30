@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import androidx.compose.ui.draw.rotate
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -259,6 +260,9 @@ fun MainScreen(
                 }
             }
         }
+            if (!isTaskMenuExpanded) {
+                TaskBar(onExpand = { changeTasksExpandedState() })
+            }
         }
             SnowOverlay()
         }
@@ -445,6 +449,59 @@ private fun NavigationUI(
         )
     } else {
         Box(modifier)
+    }
+}
+
+/** 底部任务栏：显示第一个任务的进度与任务总数 */
+@Composable
+private fun TaskBar(onExpand: () -> Unit) {
+    val tasks by TaskSystem.tasksFlow.collectAsStateWithLifecycle()
+    val task = tasks.firstOrNull() ?: return
+    val progress by task.progress.collectAsStateWithLifecycle()
+    val message by task.message.collectAsStateWithLifecycle()
+
+    Surface(
+        onClick = onExpand,
+        modifier = Modifier.fillMaxWidth(),
+        color = cardColor(false),
+        contentColor = onCardColor()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                message?.let {
+                    AndroidStringText(
+                        text = it,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                if (progress < 0) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                } else {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+            if (progress >= 0) {
+                Text(text = "${(progress * 100).toInt()} %")
+            }
+            Text(
+                text = tasks.size.toString(),
+                color = MaterialTheme.colorScheme.primary
+            )
+            Icon(
+                modifier = Modifier
+                    .size(24.dp)
+                    .rotate(180f),
+                painter = painterResource(R.drawable.ic_arrow_drop_down_rounded),
+                contentDescription = stringResource(R.string.main_task_menu)
+            )
+        }
     }
 }
 
