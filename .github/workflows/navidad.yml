@@ -26,13 +26,21 @@ jobs:
           pattern: debug apk*
           path: apks
           merge-multiple: true
+      - name: Instalar bsdiff
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq bsdiff
+      - name: Descargar APK anterior (para el parche)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p prev
+          gh release download navidad-latest -p '71x7-*.apk' -D prev || echo "No hay versión anterior"
       - name: Publicar actualización
         env:
           GH_TOKEN: ${{ github.token }}
           OFFSET: ${{ github.run_number }}
         run: |
           python3 - <<'EOF'
-          import datetime, glob, json, os, shutil, subprocess
+          import datetime, glob, hashlib, json, os, shutil, subprocess
           props = dict(l.strip().split('=', 1) for l in open('launcher/gradle.properties', encoding='utf-8')
                        if '=' in l and not l.startswith('#'))
           code = int(props['launcher_version_code'].strip()) + int(os.environ['OFFSET'])
@@ -44,7 +52,15 @@ jobs:
               arch = next((a for a in ('arm64', 'arm', 'x86_64', 'x86') if apk.endswith('-' + a + '.apk')), 'all')
               name = '71x7-' + arch + '.apk'
               shutil.copy(apk, 'out/' + name)
-              files.append({'file_name': name, 'uri': base + name, 'arch': arch, 'size': os.path.getsize(apk)})
+              entry = {'file_name': name, 'uri': base + name, 'arch': arch, 'size': os.path.getsize(apk),
+                       'sha256': hashlib.sha256(open(apk, 'rb').read()).hexdigest()}
+              prev = 'prev/' + name
+              if os.path.exists(prev):
+                  patch = 'out/71x7-' + arch + '.patch'
+                  subprocess.run(['bsdiff', prev, apk, patch], check=True)
+                  entry.update({'patch_uri': base + os.path.basename(patch), 'patch_size': os.path.getsize(patch),
+                                'patch_from_sha256': hashlib.sha256(open(prev, 'rb').read()).hexdigest()})
+              files.append(entry)
           assert files, 'No hay APKs'
           notes = subprocess.check_output(['git', 'log', '-1', '--pretty=%s'], text=True).strip()
           data = {'code': code, 'version': version,

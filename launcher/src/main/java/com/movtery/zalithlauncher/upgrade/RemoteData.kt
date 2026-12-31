@@ -96,7 +96,18 @@ data class RemoteData(
         @SerialName("arch")
         val arch: Arch,
         @SerialName("size")
-        val size: Long = 0L
+        val size: Long = 0L,
+        /** Parche binario (bsdiff) desde la compilación anterior, para descargar solo lo que cambió */
+        @SerialName("patch_uri")
+        val patchUri: String? = null,
+        @SerialName("patch_size")
+        val patchSize: Long = 0L,
+        /** SHA-256 del APK anterior sobre el que se aplica el parche */
+        @SerialName("patch_from_sha256")
+        val patchFromSha256: String? = null,
+        /** SHA-256 del APK nuevo ya reconstruido */
+        @SerialName("sha256")
+        val sha256: String? = null
     ) {
         @Serializable
         enum class Arch {

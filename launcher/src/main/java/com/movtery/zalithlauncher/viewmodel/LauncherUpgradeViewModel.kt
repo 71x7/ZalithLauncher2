@@ -46,6 +46,7 @@ import com.movtery.zalithlauncher.ui.components.SimpleListDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import com.movtery.zalithlauncher.ui.upgrade.UpgradeDialog
 import com.movtery.zalithlauncher.ui.upgrade.UpgradeFilesDialog
+import com.movtery.zalithlauncher.upgrade.DeltaUpdater
 import com.movtery.zalithlauncher.upgrade.RemoteData
 import com.movtery.zalithlauncher.upgrade.TooFrequentOperationException
 import com.movtery.zalithlauncher.upgrade.UpgradePrefs
@@ -254,14 +255,31 @@ fun LauncherUpgradeOperation(
             )
         }
         is LauncherUpgradeOperation.SelectApk -> {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            var deltaFile by remember(operation) { mutableStateOf<RemoteData.RemoteFile?>(null) }
+            val target = deltaFile
+            if (target != null) {
+                DeltaProgressDialog(
+                    file = target,
+                    onFallback = {
+                        onLinkClick(target.uri)
+                        onChanged(LauncherUpgradeOperation.None)
+                    },
+                    onDone = { onChanged(LauncherUpgradeOperation.None) }
+                )
+            }
             UpgradeFilesDialog(
                 data = operation.data,
                 onDismissRequest = {
                     onChanged(LauncherUpgradeOperation.None)
                 },
                 onFileSelected = { file ->
-                    onLinkClick(file.uri)
-                    onChanged(LauncherUpgradeOperation.None)
+                    if (DeltaUpdater.canUse(context, file)) {
+                        deltaFile = file
+                    } else {
+                        onLinkClick(file.uri)
+                        onChanged(LauncherUpgradeOperation.None)
+                    }
                 }
             )
         }
@@ -335,4 +353,36 @@ private fun CloudDriveLayout(
             )
         }
     }
+}
+
+/** Descarga solo el parche, reconstruye el APK nuevo e inicia la instalación. */
+@Composable
+private fun DeltaProgressDialog(
+    file: RemoteData.RemoteFile,
+    onFallback: () -> Unit,
+    onDone: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var value by remember(file) { mutableStateOf(0f) }
+    var label by remember(file) { mutableStateOf("Preparando") }
+    androidx.compose.runtime.LaunchedEffect(file) {
+        val ok = DeltaUpdater.update(context, file) { p, text -> value = p; label = text }
+        if (ok) onDone() else onFallback()
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = {},
+        confirmButton = {},
+        title = { androidx.compose.material3.Text("Actualizando") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.Text(
+                    "$label · solo se descargan los cambios (" + (file.patchSize / 1024 / 1024).coerceAtLeast(1) + " MB)"
+                )
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { value },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    )
 }
