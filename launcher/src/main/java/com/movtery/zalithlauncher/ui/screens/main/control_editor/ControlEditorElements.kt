@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.border
@@ -297,8 +302,10 @@ private fun EditorMenuContent(
     contentColor: Color = onCardColor()
 ) {
     val listState = rememberLazyListState()
+    Column(modifier = modifier) {
     LazyColumn(
-        modifier = modifier
+        modifier = Modifier
+            .weight(1f)
             .guideLazyList(listState) { key ->
                 when (key) {
                     GuideKeys.Editor.Step.CreateLayer -> "add_button"
@@ -334,6 +341,7 @@ private fun EditorMenuContent(
                     .fillMaxWidth(),
                 enabled = isPreviewMode.not(),
                 text = stringResource(R.string.control_editor_menu_new_widget_button),
+                icon = R.drawable.ic_add,
                 onClick = addNewButton,
                 color = color,
                 contentColor = contentColor,
@@ -351,6 +359,7 @@ private fun EditorMenuContent(
                     .fillMaxWidth(),
                 enabled = isPreviewMode.not(),
                 text = stringResource(R.string.control_editor_menu_new_widget_text),
+                icon = R.drawable.ic_text_format,
                 onClick = addNewText,
                 color = color,
                 contentColor = contentColor,
@@ -368,6 +377,7 @@ private fun EditorMenuContent(
                     .fillMaxWidth(),
                 enabled = isPreviewMode.not(),
                 text = stringResource(R.string.control_editor_menu_new_widget_joystick),
+                icon = R.drawable.ic_videogame_asset_outlined,
                 onClick = addNewJoystick,
                 color = color,
                 contentColor = contentColor,
@@ -393,6 +403,7 @@ private fun EditorMenuContent(
                     )
                     .fillMaxWidth(),
                 text = stringResource(R.string.control_editor_edit_style_config),
+                icon = R.drawable.ic_style_outlined,
                 enabled = isPreviewMode.not(),
                 onClick = {
                     openStyleList()
@@ -413,6 +424,7 @@ private fun EditorMenuContent(
                     )
                     .fillMaxWidth(),
                 text = stringResource(R.string.control_editor_edit_joystick_style_list),
+                icon = R.drawable.ic_styler,
                 enabled = isPreviewMode.not(),
                 onClick = {
                     openJoystickStyleList()
@@ -433,6 +445,7 @@ private fun EditorMenuContent(
                     )
                     .fillMaxWidth(),
                 text = stringResource(R.string.control_editor_style_cabinet),
+                icon = R.drawable.ic_checkroom,
                 enabled = isPreviewMode.not(),
                 onClick = {
                     openStyleCabinet()
@@ -584,22 +597,6 @@ private fun EditorMenuContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
-        //保存
-        item(key = "save") {
-            MenuTextButton(
-                modifier = Modifier
-                    .guideNode(
-                        key = GuideKeys.Editor.Step.Save,
-                        holeShape = MaterialTheme.shapes.large
-                    )
-                    .fillMaxWidth(),
-                text = stringResource(R.string.generic_save),
-                onClick = onSave,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-
         //保存并退出
         item(key = "save_and_exit") {
             MenuTextButton(
@@ -610,6 +607,7 @@ private fun EditorMenuContent(
                     )
                     .fillMaxWidth(),
                 text = stringResource(R.string.control_editor_menu_save_and_exit),
+                icon = R.drawable.ic_save_filled,
                 onClick = saveAndExit,
                 color = color,
                 contentColor = contentColor,
@@ -621,11 +619,35 @@ private fun EditorMenuContent(
             MenuTextButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.control_editor_exit_confirm),
+                icon = R.drawable.ic_exit_to_app,
                 onClick = onExit,
                 color = color,
                 contentColor = contentColor,
             )
         }
+    }
+    HorizontalDivider(modifier = Modifier.padding(horizontal = 8.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedButton(
+            modifier = Modifier.weight(1f).height(52.dp),
+            shape = MaterialTheme.shapes.large,
+            onClick = saveAndExit
+        ) {
+            Text(stringResource(R.string.control_editor_menu_save_and_exit), maxLines = 1)
+        }
+        Button(
+            modifier = Modifier.weight(1f).height(52.dp),
+            shape = MaterialTheme.shapes.large,
+            onClick = onSave
+        ) {
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.generic_save), maxLines = 1)
+        }
+    }
     }
 }
 

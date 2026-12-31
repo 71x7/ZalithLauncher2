@@ -584,7 +584,7 @@ private fun ProjectInfo(
                 is DownloadAddonState.Getting -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(all = 12.dp),
+                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 52.dp, bottom = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         //图标、标题、简介的骨架
@@ -592,7 +592,7 @@ private fun ProjectInfo(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 32.dp),
+                                    .padding(top = 4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 ShimmerBox(
@@ -636,7 +636,7 @@ private fun ProjectInfo(
 
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(all = 12.dp),
+                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 52.dp, bottom = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         //图标、标题、简介
@@ -644,7 +644,7 @@ private fun ProjectInfo(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 32.dp),
+                                    .padding(top = 4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 AddonIcon(
@@ -727,7 +727,7 @@ private fun ProjectInfo(
 
             // 资源类型、收藏开关
             Row(
-                modifier = Modifier.padding(all = 16.dp),
+                modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

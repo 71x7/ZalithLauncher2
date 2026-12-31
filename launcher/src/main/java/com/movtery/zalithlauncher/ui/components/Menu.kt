@@ -320,6 +320,7 @@ fun MenuTextButton(
     color: Color = itemColor(influencedByBackground),
     contentColor: Color = onItemColor(),
     appendLayout: (@Composable () -> Unit)? = null,
+    icon: Int? = null,
     onClick: () -> Unit = {}
 ) {
     MenuButtonLayout(
@@ -332,6 +333,13 @@ fun MenuTextButton(
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (icon != null) {
+            Icon(
+                modifier = Modifier.padding(start = 14.dp).size(22.dp),
+                painter = painterResource(icon),
+                contentDescription = null
+            )
+        }
         MarqueeText(
             modifier = Modifier
                 .padding(all = 16.dp)
